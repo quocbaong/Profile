@@ -10863,14 +10863,6 @@ a {
  *  Font Awesome 4.7.0 by @davegandy - http://fontawesome.io - @fontawesome
  *  License - http://fontawesome.io/license (Font: SIL OFL 1.1, CSS: MIT License)
  */
-@font-face {
-    font-family: FontAwesome;
-    src: url(/_next/static/media/fontawesome-webfont.8b43027f47b20503057dfbbaa9401fef.eot);
-    src: url(/_next/static/media/fontawesome-webfont.8b43027f47b20503057dfbbaa9401fef.eot?#iefix&v=4.7.0) format("embedded-opentype"), url(/_next/static/media/fontawesome-webfont.20fd1704ea223900efa9fd4e869efb08.woff2) format("woff2"), url(/_next/static/media/fontawesome-webfont.f691f37e57f04c152e2315ab7dbad881.woff) format("woff"), url(/_next/static/media/fontawesome-webfont.1e59d2330b4c6deb84b340635ed36249.ttf) format("truetype"), url(/_next/static/media/fontawesome-webfont.c1e38fd9e0e74ba58f7a2b77ef29fdd3.svg#fontawesomeregular) format("svg");
-    font-weight: 400;
-    font-style: normal
-}
-
 .fa {
     display: inline-block;
     font: normal normal normal 14px/1 FontAwesome;
