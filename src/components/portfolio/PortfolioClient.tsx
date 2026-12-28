@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { submitContactForm, fetchPublicProfile } from '@/lib/apiClient';
 
 import Header from '@/components/common/Header';
+import IntroOverlay from '@/components/common/IntroOverlay';
 import SocialBar from '@/components/common/SocialBar';
 import ScrollToTop from '@/components/common/ScrollToTop';
 import HeroSection from '@/components/sections/HeroSection';
@@ -100,6 +101,14 @@ export default function PortfolioClient({
 
   return (
     <div className="br-app">
+      {/* Monochrome visionOS Entrance Intro */}
+      <IntroOverlay
+        profile={profile}
+        projects={initialProjects}
+        services={initialServices}
+        skills={initialSkills}
+      />
+
       {/* Fixed Left Sidebar Navigation */}
       <Header
         activeSection={activeSection}
