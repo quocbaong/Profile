@@ -52,7 +52,7 @@ export default function RootLayout({
         <meta property="og:image:height" content="630" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var p=location.pathname,s=location.search,h=location.hash;var skip=/[?&]skip=1(&|$)/.test(s)||/^#(about|service|portfolio|contact)$/.test(h);var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if((p==='/'||p==='')&&!skip&&!rm){document.documentElement.classList.add('has-intro');}}catch(e){}})();`,
+            __html: `(function(){try{var p=location.pathname,s=location.search,h=location.hash;var skip=/[?&]skip=1(&|$)/.test(s)||/^#(about|service|portfolio|contact)$/.test(h);var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if((p==='/'||p==='')&&!skip&&!rm){document.documentElement.classList.add('has-intro','in-pre-go');}}catch(e){}})();`,
           }}
         />
         <noscript>

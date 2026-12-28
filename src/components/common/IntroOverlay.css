@@ -47,15 +47,15 @@ html.has-intro .qb-intro {
   display: block;
 }
 
-/* ===== REAL-TIME LIQUID SILK WAVE BACKGROUND (NO STATIC IMAGE FLASH) ===== */
+/* ===== REAL-TIME LIQUID SILK WAVE BACKGROUND (MATCHING SHADER FRAME 0) ===== */
 .qb-intro-bg {
   position: absolute;
   inset: 0;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 80% 60% at 30% 35%, rgba(61, 92, 184, 0.35), transparent 70%),
-    radial-gradient(ellipse 75% 55% at 75% 65%, rgba(117, 76, 173, 0.32), transparent 70%),
-    #171c3d;
+    radial-gradient(ellipse 80% 60% at 28% 35%, rgba(88, 120, 192, 0.55), transparent 70%),
+    radial-gradient(ellipse 75% 55% at 74% 62%, rgba(132, 114, 178, 0.5), transparent 70%),
+    linear-gradient(150deg, #334066 0%, #4b5d8f 52%, #3a3761 100%);
 }
 
 .qb-wave-canvas {
@@ -283,13 +283,13 @@ html.in-pre-out .qb-pre {
 
 .qb-pw > span {
   display: inline-block;
-  opacity: 0;
-  transform: translateY(105%) rotateX(-35deg);
-  filter: blur(8px);
+  transform: translateY(115%) rotate(4deg);
+  transform-origin: 0 100%;
+  will-change: transform;
 }
 
 html.in-pre-go .qb-pw > span {
-  animation: qbCharIn 0.85s cubic-bezier(0.2, 0.85, 0.2, 1) calc(0.08s + var(--i) * 0.055s) forwards;
+  animation: qbCharIn 0.85s cubic-bezier(0.25, 1.32, 0.45, 1) calc(0.12s + var(--i) * 65ms) both;
 }
 
 .qb-tagline {
@@ -716,9 +716,7 @@ html.in-go .qb-go {
 
 @keyframes qbCharIn {
   to {
-    opacity: 1;
-    transform: translateY(0) rotateX(0);
-    filter: blur(0);
+    transform: none;
   }
 }
 
