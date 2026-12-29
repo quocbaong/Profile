@@ -1,13 +1,15 @@
 'use client';
 
 import React from 'react';
-import { SectionId } from '@/types';
+import { getProjectImageUrl } from '@/lib/apiClient';
+import { ProfileInfo, SectionId } from '@/types';
 
 interface HeaderProps {
   activeSection: string;
   scrollTo: (id: SectionId) => void;
   mobileMenuOpen: boolean;
   setMobileMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  profile?: ProfileInfo | null;
 }
 
 export default function Header({
@@ -15,59 +17,83 @@ export default function Header({
   scrollTo,
   mobileMenuOpen,
   setMobileMenuOpen,
+  profile,
 }: HeaderProps) {
   const navItems: { id: SectionId; label: string }[] = [
-    { id: 'home', label: 'Home' },
-    { id: 'about', label: 'About Me' },
-    { id: 'service', label: 'Service' },
-    { id: 'portfolio', label: 'Portfolio' },
-    { id: 'contact', label: 'Contact' },
+    { id: 'home', label: 'HOME' },
+    { id: 'about', label: 'ABOUT' },
+    { id: 'service', label: 'STACK' },
+    { id: 'portfolio', label: 'PROJECTS' },
+    { id: 'contact', label: 'CONTACT' },
   ];
 
+  const resumeHref =
+    profile?.resume_url && profile.resume_url !== '#'
+      ? getProjectImageUrl(profile.resume_url)
+      : undefined;
+
   return (
-    <header id="header" className="site-header">
-      <div className="sidebar-content-wrap">
+    <header id="header" className="cy-header">
+      <a
+        href="#home"
+        onClick={(e) => {
+          e.preventDefault();
+          scrollTo('home');
+        }}
+        className="cy-brand"
+        aria-label="Home"
+      >
+        <img
+          src="/images/portfar/logo_b_slanted.png"
+          alt="Logo"
+          className="cy-brand-logo"
+        />
+      </a>
+
+      <ul className={`cy-nav ${mobileMenuOpen ? 'mobile-open' : ''}`}>
+        {navItems.map((item) => (
+          <li key={item.id} className={activeSection === item.id ? 'active' : ''}>
+            <a
+              href={`#${item.id}`}
+              onClick={(e) => {
+                e.preventDefault();
+                scrollTo(item.id);
+              }}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      {resumeHref ? (
         <a
-          href="#home"
-          onClick={(e) => {
-            e.preventDefault();
-            scrollTo('home');
-          }}
-          className="navbar-brand"
+          href={resumeHref}
+          target="_blank"
+          rel="noreferrer"
+          download
+          className="cy-btn-resume"
         >
-          <img src="/images/portfar/logo_b_slanted.png" alt="Logo" />
+          RESUME
         </a>
+      ) : (
+        <button
+          type="button"
+          className="cy-btn-resume"
+          onClick={() => scrollTo('contact')}
+        >
+          RESUME
+        </button>
+      )}
 
-        <ul className={`nav-menu ${mobileMenuOpen ? 'mobile-open' : ''}`}>
-          {navItems.map((item) => (
-            <li key={item.id} className={activeSection === item.id ? 'active' : ''}>
-              <a
-                href={`#${item.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollTo(item.id);
-                }}
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {/* Mobile menu toggle button */}
       <button
-        className="d-lg-none"
+        type="button"
+        className="cy-mobile-toggle"
         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        style={{ background: 'transparent', border: 'none', color: '#fff', fontSize: '24px', cursor: 'pointer' }}
         aria-label="Toggle mobile menu"
       >
-        <i className={mobileMenuOpen ? 'fa fa-times' : 'fa fa-bars'}></i>
+        <i className={mobileMenuOpen ? 'fa fa-times' : 'fa fa-bars'} />
       </button>
-
-      <div className="sidebar-copyright d-none d-lg-block">
-        © 2026 Nguyễn Quốc Bảo
-      </div>
     </header>
   );
 }

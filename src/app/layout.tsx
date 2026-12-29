@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 
 const siteUrl = "https://quocbao.click";
@@ -38,7 +39,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800;900&family=Heebo:wght@300;400;500;600;700;800;900&family=Muli:wght@300;400;600;700;800&family=Open+Sans:wght@300;400;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Heebo:wght@300;400;500;600;700;800;900&family=Muli:wght@300;400;600;700;800&family=Open+Sans:wght@300;400;600;700&display=swap"
           rel="stylesheet"
         />
         <link
@@ -50,16 +51,14 @@ export default function RootLayout({
         <meta property="og:image:type" content="image/png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var p=location.pathname,s=location.search,h=location.hash;var skip=/[?&]skip=1(&|$)/.test(s)||/^#(about|service|portfolio|contact)$/.test(h);var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if((p==='/'||p==='')&&!skip&&!rm){document.documentElement.classList.add('has-intro','in-pre-go');}}catch(e){}})();`,
-          }}
-        />
         <noscript>
           <style>{`.qb-intro,.qb-ink{display:none!important}html,body{overflow:auto!important}`}</style>
         </noscript>
       </head>
       <body suppressHydrationWarning>
+        <Script id="intro-preboot" strategy="beforeInteractive">
+          {`(function(){try{var p=location.pathname,s=location.search,h=location.hash;var skip=/[?&]skip=1(&|$)/.test(s)||/^#(about|service|portfolio|contact)$/.test(h);var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if((p==='/'||p==='')&&!skip&&!rm){document.documentElement.classList.add('has-intro','in-pre-go');}}catch(e){}})();`}
+        </Script>
         {children}
       </body>
     </html>

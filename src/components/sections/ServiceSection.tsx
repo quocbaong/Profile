@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import PolygonDivider from '@/components/common/PolygonDivider';
 import { fetchPublicServices } from '@/lib/apiClient';
 import { SectionId, Service } from '@/types';
 
@@ -30,62 +29,39 @@ export default function ServiceSection({ scrollTo, initialServices = [] }: Servi
       });
     }
   }, [initialServices]);
-  const getColClass = (count: number) => {
-    if (count === 2 || count === 4) return 'col-xl-6 col-lg-6 col-md-6 col-sm-12';
-    return 'col-xl-4 col-lg-6 col-md-6 col-sm-12';
-  };
 
   return (
-    <div id="service" className="service-area section-padding">
-      <div className="borderd"></div>
-      <div className="container">
-        <div className="col-12">
-          <div className="section-title section-title2 text-center">
-            <span>What I am Expert In</span>
-            <h2>My Service</h2>
-          </div>
+    <section id="service" className="cy-section">
+      <div className="cy-container">
+        <div className="cy-sec-head cy-sec-head--center">
+          <span className="cy-sec-kicker">{'// CAPABILITIES'}</span>
+          <h2 className="cy-sec-title">Systems &amp; Services</h2>
         </div>
 
-        <div className={`row ${services.length === 1 ? '' : 'justify-content-center'}`}>
+        <div className="cy-services-grid">
           {services.map((service, idx) => (
-            <div key={idx} className={`${getColClass(services.length)} d-flex`}>
-              <div className="service-section w-100 d-flex flex-column">
-                <div className="services-wrapper">
-                  <div className="services-icon-wrapper">
-                    <div className="service-dot">
-                      <div className="dots"></div>
-                      <div className="dots2"></div>
-                    </div>
-                    <i className={service.iconClass}></i>
-                  </div>
-                  <div className="service-content">
-                    <h2>{service.title}</h2>
-                    <p>{service.desc}</p>
-                    <button
-                      onClick={() => scrollTo('portfolio')}
-                      className="btn"
-                      style={{
-                        color: '#fff',
-                        border: 'none',
-                        background: 'transparent',
-                        padding: 0,
-                        textTransform: 'uppercase',
-                        fontSize: '13px',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      View Works →
-                    </button>
-                  </div>
+            <div key={idx} className="cy-card cy-service-card">
+              <div className="cy-service-top">
+                <div className="cy-service-icon">
+                  <i className={service.iconClass} />
                 </div>
+                <span className="cy-service-idx">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
               </div>
+              <h3>{service.title}</h3>
+              <p>{service.desc}</p>
+              <button
+                type="button"
+                onClick={() => scrollTo('portfolio')}
+                className="cy-service-link"
+              >
+                VIEW WORKS &rarr;
+              </button>
             </div>
           ))}
         </div>
       </div>
-
-      <PolygonDivider variant="default" />
-    </div>
+    </section>
   );
 }

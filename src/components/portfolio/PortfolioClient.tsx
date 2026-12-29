@@ -12,6 +12,7 @@ import AboutSection from '@/components/sections/AboutSection';
 import ServiceSection from '@/components/sections/ServiceSection';
 import PortfolioSection from '@/components/sections/PortfolioSection';
 import ContactSection from '@/components/sections/ContactSection';
+import '@/app/cyber.css';
 import { SectionId, ContactFormData, ProfileInfo, Project, Service, TechItem } from '@/types';
 
 interface PortfolioClientProps {
@@ -100,8 +101,8 @@ export default function PortfolioClient({
   };
 
   return (
-    <div className="br-app">
-      {/* Monochrome visionOS Entrance Intro */}
+    <div className="cyber-app">
+      {/* Intro Overlay */}
       <IntroOverlay
         profile={profile}
         projects={initialProjects}
@@ -109,19 +110,20 @@ export default function PortfolioClient({
         skills={initialSkills}
       />
 
-      {/* Fixed Left Sidebar Navigation */}
+      {/* Top Floating Cyber HUD Navbar */}
       <Header
         activeSection={activeSection}
         scrollTo={scrollTo}
         mobileMenuOpen={mobileMenuOpen}
         setMobileMenuOpen={setMobileMenuOpen}
+        profile={profile}
       />
 
       {/* Fixed Right Social Bar */}
       <SocialBar profile={profile} />
 
-      {/* Main Page Content Area */}
-      <div className="page-wrapper">
+      {/* Main Cyber HUD Content */}
+      <main>
         <HeroSection scrollTo={scrollTo} profile={profile} />
         <AboutSection scrollTo={scrollTo} profile={profile} initialSkills={initialSkills} />
         <ServiceSection scrollTo={scrollTo} initialServices={initialServices} />
@@ -133,8 +135,13 @@ export default function PortfolioClient({
           handleContactSubmit={handleContactSubmit}
           profile={profile}
         />
+        <footer className="cy-footer">
+          <div className="cy-container">
+            © 2026 {profile?.name || 'Nguyễn Quốc Bảo'} {'//'} NQB.DEV
+          </div>
+        </footer>
         <ScrollToTop />
-      </div>
+      </main>
     </div>
   );
 }

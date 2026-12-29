@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import PolygonDivider from '@/components/common/PolygonDivider';
 import TechIcon from '@/components/common/TechIcon';
 import { getProjectImageUrl, fetchPublicSkills } from '@/lib/apiClient';
 import { SectionId, ProfileInfo, TechItem } from '@/types';
@@ -12,62 +11,33 @@ interface AboutSectionProps {
   initialSkills?: TechItem[];
 }
 
-interface TechSubGroup {
-  id: string;
-  match: (item: TechItem) => boolean;
-}
-
 interface TechMainCategory {
   id: string;
   label: string;
-  subGroups: TechSubGroup[];
+  match: (item: TechItem) => boolean;
 }
 
 const TECH_CATEGORIES: TechMainCategory[] = [
   {
     id: 'languages',
-    label: 'Languages',
-    subGroups: [
-      {
-        id: 'languages',
-        match: (s) => (s.category || '').toLowerCase() === 'language',
-      },
-    ],
+    label: '01 // Languages',
+    match: (s) => (s.category || '').toLowerCase() === 'language',
   },
   {
-    id: 'frameworks_libraries',
-    label: 'Frameworks/Libraries',
-    subGroups: [
-      {
-        // Sub-line 1: Frontend
-        id: 'frontend',
-        match: (s) => (s.category || '').toLowerCase() === 'frontend',
-      },
-      {
-        // Sub-line 2: Backend
-        id: 'backend',
-        match: (s) => (s.category || '').toLowerCase() === 'backend',
-      },
-    ],
+    id: 'frameworks',
+    label: '02 // Frontend & Backend',
+    match: (s) => {
+      const c = (s.category || '').toLowerCase();
+      return c === 'frontend' || c === 'backend';
+    },
   },
   {
     id: 'cloud_devops',
-    label: 'Cloud/DevOps',
-    subGroups: [
-      {
-        // Sub-line 1: Database & Server Storage
-        id: 'database',
-        match: (s) => (s.category || '').toLowerCase() === 'database',
-      },
-      {
-        // Sub-line 2: Cloud, DevOps & Tools
-        id: 'cloud_devops',
-        match: (s) => {
-          const c = (s.category || '').toLowerCase();
-          return c === 'devops' || c === 'tools';
-        },
-      },
-    ],
+    label: '03 // Database, Cloud & Tools',
+    match: (s) => {
+      const c = (s.category || '').toLowerCase();
+      return c === 'database' || c === 'devops' || c === 'tools';
+    },
   },
 ];
 
@@ -83,7 +53,7 @@ export default function AboutSection({ scrollTo, profile, initialSkills = [] }: 
             return {
               name: typeof item.name === 'string' ? item.name : '',
               category: typeof item.category === 'string' ? item.category : '',
-              color: typeof item.color === 'string' ? item.color : '#3b82f6',
+              color: typeof item.color === 'string' ? item.color : '#5ce1ff',
               icon: typeof item.icon === 'string' ? item.icon : undefined,
             };
           });
@@ -93,120 +63,95 @@ export default function AboutSection({ scrollTo, profile, initialSkills = [] }: 
     }
   }, [initialSkills]);
 
-  const photo = profile?.about_image
-    ? getProjectImageUrl(profile.about_image)
-    : '';
-
+  const photo = profile?.about_image ? getProjectImageUrl(profile.about_image) : '/images/about.jpg';
   const paragraphs = (profile?.about_description || '').split('\n\n').filter(Boolean);
 
   return (
-    <section id="about" className="tp-about-section">
-      <div className="container">
-        <div className="row align-items-center">
-          {/* Left Column: User's Authentic Photo with Frame */}
-          <div className="col-lg-5 col-md-12 col-12">
-            <div className="tp-about-wrap">
-              <div
-                className="tp-about-img"
-                style={{
-                  borderRadius: '16px',
-                  overflow: 'hidden',
-                  boxShadow: '0 20px 45px rgba(0,0,0,0.5)',
-                  border: '1px solid rgba(255,255,255,0.1)',
-                }}
-              >
-                {photo ? (
-                  <img
-                    src={photo}
-                    alt={profile?.name || 'About'}
-                    style={{ width: '100%', height: 'auto', display: 'block', objectFit: 'cover' }}
-                  />
-                ) : null}
-              </div>
-            </div>
+    <section id="about" className="cy-section">
+      <div className="cy-container">
+        <div className="cy-sec-head">
+          <span className="cy-sec-kicker">{'// ABOUT_PROFILE'}</span>
+          <h2 className="cy-sec-title">{profile?.about_title || 'About Me'}</h2>
+        </div>
+
+        <div className="cy-about-grid">
+          <div className="cy-about-photo cy-card">
+            <img src={photo} alt={profile?.name || 'Nguyễn Quốc Bảo'} />
           </div>
 
-          {/* Right Column: About Content */}
-          <div className="col-lg-7 col-md-12 col-12">
-            <div className="tp-about-text">
-              <div className="tp-about-icon-content">
-                <h2>{profile?.about_title || ''}</h2>
-                {paragraphs.map((p, idx) => (
-                  <p key={idx} style={{ marginBottom: '1rem', lineHeight: 1.7 }}>
-                    {p}
-                  </p>
-                ))}
-                <div className="about-author-box">
-                  <div className="author-name">{profile?.name || ''}</div>
-                  <div className="author-role">{profile?.title || ''}</div>
-                </div>
-                <div style={{ display: 'flex', gap: '15px', flexWrap: 'wrap', alignItems: 'center' }}>
-                  <button
-                    onClick={() => scrollTo('contact')}
-                    className="template-btn about-btn-contact"
+          <div className="cy-about-copy">
+            {paragraphs.length > 0 ? (
+              paragraphs.map((p, idx) => <p key={idx}>{p}</p>)
+            ) : (
+              <p>
+                Passionate Software Engineer focused on designing scalable backend architectures,
+                clean RESTful APIs, and responsive full-stack web experiences with modern engineering practices.
+              </p>
+            )}
+
+            <div className="cy-author-strip">
+              <div>
+                <div className="cy-author-name">{profile?.name || 'Nguyễn Quốc Bảo'}</div>
+                <div className="cy-author-role">{profile?.title || 'Software Engineer'}</div>
+              </div>
+              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => scrollTo('contact')}
+                  className="cy-btn-primary"
+                  style={{ padding: '10px 20px', fontSize: '11.5px' }}
+                >
+                  GET IN TOUCH
+                </button>
+                {profile?.resume_url && profile.resume_url !== '#' && (
+                  <a
+                    href={getProjectImageUrl(profile.resume_url)}
+                    target="_blank"
+                    rel="noreferrer"
+                    download
+                    className="cy-btn-secondary"
+                    style={{ padding: '10px 20px', fontSize: '11.5px' }}
                   >
-                    Get In Touch
-                  </button>
-                  {profile?.resume_url && profile.resume_url !== '#' && (
-                    <a
-                      href={getProjectImageUrl(profile.resume_url)}
-                      target="_blank"
-                      rel="noreferrer"
-                      download
-                      className="template-btn about-btn-contact"
-                    >
-                      Download CV <i className="fa fa-download" style={{ marginLeft: '8px' }}></i>
-                    </a>
-                  )}
-                </div>
-
-                {/* Tech Stack Embedded - 3 Main Categories with Sub-lines */}
-                {skills.length > 0 && (
-                  <div className="about-tech-stack">
-                    <div className="about-tech-stack-heading">Skills</div>
-                    <div className="about-tech-rows">
-                      {TECH_CATEGORIES.map((cat) => {
-                        const hasSkills = cat.subGroups.some((sg) => skills.some((s) => sg.match(s)));
-                        if (!hasSkills) return null;
-
-                        return (
-                          <div key={cat.id} className="about-tech-row">
-                            <div className="about-tech-row-label">{cat.label}</div>
-                            <div className="about-tech-sublines">
-                              {cat.subGroups.map((sg) => {
-                                const subSkills = skills.filter((s) => sg.match(s));
-                                if (subSkills.length === 0) return null;
-
-                                return (
-                                  <div key={sg.id} className="about-tech-subline">
-                                    {subSkills.map((tech) => (
-                                      <div key={tech.name} className="about-tech-pill">
-                                        <span
-                                          className="about-tech-pill-icon"
-                                          style={{ color: tech.color || '#ffffff' }}
-                                        >
-                                          <TechIcon name={tech.name} icon={tech.icon} monochrome={false} />
-                                        </span>
-                                        <span className="about-tech-pill-name">{tech.name}</span>
-                                      </div>
-                                    ))}
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
+                    DOWNLOAD CV <i className="fa fa-download" />
+                  </a>
                 )}
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <PolygonDivider variant="svg_white" />
+        {skills.length > 0 && (
+          <div className="cy-stack-block">
+            <div className="cy-sec-head" style={{ marginBottom: '22px' }}>
+              <span className="cy-sec-kicker">{'// TECH_STACK'}</span>
+            </div>
+            <div className="cy-stack-groups">
+              {TECH_CATEGORIES.map((cat) => {
+                const items = skills.filter((s) => cat.match(s));
+                if (items.length === 0) return null;
+                return (
+                  <div key={cat.id} className="cy-card cy-stack-card">
+                    <div className="cy-stack-label">{cat.label}</div>
+                    <div className="cy-tech-pills">
+                      {items.map((tech) => (
+                        <div key={tech.name} className="cy-tech-pill">
+                          <span
+                            className="cy-tech-pill-icon"
+                            style={{ color: tech.color || '#5ce1ff' }}
+                          >
+                            <TechIcon name={tech.name} icon={tech.icon} monochrome={false} />
+                          </span>
+                          <span>{tech.name}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

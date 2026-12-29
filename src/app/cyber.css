@@ -1,0 +1,1216 @@
+/* ============================================================
+   CYBER A — NEON HUD COMMAND CENTER THEME
+   Scoped strictly to .cyber-app so /admin stays untouched.
+   Background harmonized to Deep Midnight Sapphire to bridge
+   seamlessly from the IntroOverlay silk shader.
+   ============================================================ */
+
+.cyber-app {
+  --cy-bg: #070b1a;
+  --cy-bg-2: #0c1229;
+  --cy-surface: rgba(12, 18, 40, 0.72);
+  --cy-surface-strong: rgba(10, 15, 34, 0.88);
+  --cy-cyan: #00e5ff;
+  --cy-cyan-soft: #5ce1ff;
+  --cy-violet: #a855f7;
+  --cy-rose: #e8a8b0;
+  --cy-border: rgba(92, 225, 255, 0.16);
+  --cy-border-muted: rgba(255, 255, 255, 0.1);
+  --cy-ink: #ffffff;
+  --cy-muted: rgba(214, 224, 245, 0.74);
+  --cy-faint: rgba(176, 192, 224, 0.52);
+  --cy-font: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --cy-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  position: relative;
+  min-height: 100vh;
+  color: var(--cy-ink);
+  font-family: var(--cy-font);
+  background:
+    radial-gradient(ellipse 75% 55% at 18% 12%, rgba(86, 118, 198, 0.16), transparent 65%),
+    radial-gradient(ellipse 68% 52% at 84% 24%, rgba(138, 92, 206, 0.16), transparent 65%),
+    linear-gradient(180deg, #070b1a 0%, #090e22 45%, #070a18 100%);
+  overflow-x: hidden;
+}
+
+/* Override IntroOverlay hide selectors to target .cy-header too */
+html.has-intro .cy-header {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.cyber-app *,
+.cyber-app *::before,
+.cyber-app *::after {
+  box-sizing: border-box;
+}
+
+.cyber-app .cy-container {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 4vw, 48px);
+}
+
+/* ===== CHAMFERED CYBER BUTTONS ===== */
+.cy-btn-primary,
+.cy-btn-secondary,
+.cy-btn-resume {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--cy-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none !important;
+  cursor: pointer;
+  border: 0;
+  white-space: nowrap;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease, background 0.25s ease;
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+}
+
+.cy-btn-primary {
+  padding: 14px 26px;
+  color: #04101c !important;
+  background: linear-gradient(135deg, #22e8ff 0%, #00d4f0 100%);
+  box-shadow: 0 0 28px rgba(0, 229, 255, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.cy-btn-primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow: 0 0 38px rgba(0, 229, 255, 0.62);
+}
+
+.cy-btn-secondary {
+  padding: 14px 26px;
+  color: #f3e8ff !important;
+  background: rgba(168, 85, 247, 0.16);
+  border: 1.5px solid rgba(168, 85, 247, 0.8);
+  box-shadow: 0 0 24px rgba(168, 85, 247, 0.24);
+}
+
+.cy-btn-secondary:hover {
+  transform: translateY(-2px);
+  background: rgba(168, 85, 247, 0.3);
+  box-shadow: 0 0 32px rgba(168, 85, 247, 0.45);
+}
+
+.cy-btn-resume {
+  padding: 9px 18px;
+  font-size: 11.5px;
+  color: var(--cy-cyan) !important;
+  background: rgba(0, 229, 255, 0.1);
+  border: 1.5px solid rgba(0, 229, 255, 0.72);
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.2);
+}
+
+.cy-btn-resume:hover {
+  background: rgba(0, 229, 255, 0.2);
+  color: #ffffff !important;
+  box-shadow: 0 0 26px rgba(0, 229, 255, 0.45);
+}
+
+/* ===== TOP FLOATING HUD NAVBAR (EXACT CYBER A) ===== */
+.cy-header {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1280px, calc(100% - 36px));
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  border-radius: 14px;
+  background: rgba(9, 14, 32, 0.72);
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  border: 1px solid rgba(92, 225, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 14px 40px rgba(2, 5, 18, 0.55);
+}
+
+.cy-brand {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none !important;
+}
+
+.cy-brand-logo {
+  height: 32px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.25));
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.cy-brand:hover .cy-brand-logo {
+  transform: scale(1.06);
+  filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.5));
+}
+
+.cy-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.6vw, 36px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cy-nav a {
+  position: relative;
+  font-family: var(--cy-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(214, 226, 248, 0.72);
+  text-decoration: none !important;
+  padding: 6px 0;
+  transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+
+.cy-nav a:hover,
+.cy-nav li.active a {
+  color: var(--cy-cyan);
+  text-shadow: 0 0 14px rgba(0, 229, 255, 0.55);
+}
+
+.cy-nav li.active a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--cy-cyan), var(--cy-violet));
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.7);
+}
+
+.cy-mobile-toggle {
+  display: none;
+  background: transparent;
+  border: 1px solid rgba(92, 225, 255, 0.35);
+  border-radius: 8px;
+  color: #ffffff;
+  width: 38px;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* ===== HERO SECTION — CLEAN CYBER A HUD COMMAND CENTER ===== */
+.cy-hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 108px 0 48px;
+  overflow: hidden;
+}
+
+/* Receding 3D perspective grid floor */
+.cy-hero-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(92, 225, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(92, 225, 255, 0.06) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 90% 72% at 50% 42%, #000 30%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 72% at 50% 42%, #000 30%, transparent 90%);
+}
+
+.cy-hero-floor {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  bottom: 0;
+  height: 44%;
+  pointer-events: none;
+  transform: perspective(520px) rotateX(66deg);
+  transform-origin: bottom center;
+  background-image:
+    linear-gradient(rgba(0, 229, 255, 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168, 85, 247, 0.14) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 55%, rgba(0, 0, 0, 0.2) 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 55%, rgba(0, 0, 0, 0.2) 100%);
+}
+
+/* Wide clean HUD frame with thin corner brackets & crosshair ticks */
+.cy-hud-frame {
+  position: relative;
+  border-left: 1px solid rgba(92, 225, 255, 0.16);
+  border-right: 1px solid rgba(168, 85, 247, 0.16);
+  padding: clamp(20px, 2.8vw, 38px) clamp(20px, 3vw, 44px) 0;
+}
+
+.cy-hud-frame::before,
+.cy-hud-frame::after {
+  content: '+';
+  position: absolute;
+  font-family: var(--cy-mono);
+  font-size: 16px;
+  color: rgba(92, 225, 255, 0.55);
+  line-height: 1;
+}
+
+.cy-hud-frame::before {
+  top: -8px;
+  left: -5px;
+}
+
+.cy-hud-frame::after {
+  top: -8px;
+  right: -5px;
+}
+
+.cy-hero-inner {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+  gap: clamp(20px, 3vw, 44px);
+  align-items: flex-end;
+  min-height: clamp(390px, 56vh, 540px);
+}
+
+.cy-hero-copy {
+  padding-bottom: clamp(28px, 4vh, 48px);
+}
+
+.cy-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 15px;
+  border-radius: 6px;
+  margin-bottom: 24px;
+  background: rgba(12, 18, 42, 0.78);
+  border: 1px solid rgba(92, 225, 255, 0.28);
+  font-family: var(--cy-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(214, 232, 255, 0.88);
+}
+
+.cy-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cy-cyan);
+  box-shadow: 0 0 12px var(--cy-cyan);
+}
+
+.cy-hero-name {
+  margin: 0 0 10px;
+  font-size: clamp(34px, 4.4vw, 62px);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  white-space: nowrap;
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.45);
+}
+
+.cy-hero-role {
+  margin: 0 0 22px;
+  font-family: var(--cy-mono);
+  font-size: clamp(18px, 2.2vw, 30px);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #00e5ff 0%, #60b8ff 45%, #b366ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 18px rgba(0, 229, 255, 0.24));
+}
+
+.cy-hero-desc {
+  max-width: 520px;
+  margin: 0 0 32px;
+  font-size: clamp(15px, 1.25vw, 17.5px);
+  line-height: 1.65;
+  color: var(--cy-muted);
+}
+
+.cy-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 34px;
+}
+
+.cy-telemetry-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+
+.cy-chip-mono {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 5px;
+  background: rgba(12, 18, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: var(--cy-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--cy-faint);
+}
+
+.cy-chip-mono strong {
+  color: var(--cy-cyan-soft);
+  font-weight: 600;
+}
+
+/* Right Column: Holographic 3D Wireframe Sphere + Blended Portrait (NO heavy box!) */
+.cy-hero-visual {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: clamp(360px, 50vh, 520px);
+  transform: translateY(-42px);
+}
+
+.cy-sphere-canvas {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  transform: translate(-50%, -50%);
+  width: clamp(420px, 44vw, 640px);
+  height: clamp(420px, 44vw, 640px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Interactive 3D Animated Character Bust (blends seamlessly over rotating sphere) */
+.cy-avatar3d-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transform-style: preserve-3d;
+}
+
+.cy-avatar3d-body {
+  position: relative;
+  width: clamp(290px, 29vw, 410px);
+  aspect-ratio: 3 / 4;
+  will-change: transform;
+  transform-style: preserve-3d;
+}
+
+.cy-avatar3d-glow {
+  position: absolute;
+  inset: 8% 6% 12%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 22% 45%, rgba(0, 229, 255, 0.34), transparent 58%),
+    radial-gradient(circle at 78% 42%, rgba(168, 85, 247, 0.34), transparent 58%);
+  filter: blur(36px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cy-avatar3d-img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  user-select: none;
+  /* Preserve 100% of hair & face; softly feather only outer side & bottom edges */
+  mask-image:
+    radial-gradient(ellipse 76% 86% at 50% 42%, #000 58%, rgba(0, 0, 0, 0.5) 78%, transparent 98%);
+  -webkit-mask-image:
+    radial-gradient(ellipse 76% 86% at 50% 42%, #000 58%, rgba(0, 0, 0, 0.5) 78%, transparent 98%);
+}
+
+.cy-avatar3d-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(
+    circle 210px at var(--sx, 50%) var(--sy, 38%),
+    rgba(255, 255, 255, 0.14),
+    rgba(0, 229, 255, 0.08) 38%,
+    rgba(168, 85, 247, 0.06) 62%,
+    transparent 78%
+  );
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(ellipse 66% 74% at 50% 46%, #000 40%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 66% 74% at 50% 46%, #000 40%, transparent 90%);
+}
+
+/* Transparent Animated 3D Character Video (true VP9 alpha over rotating wireframe sphere) */
+.cy-avatar-video-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: clamp(320px, 31vw, 440px);
+  height: clamp(420px, 43vw, 560px);
+}
+
+.cy-avatar-video-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  will-change: transform;
+  transform-style: preserve-3d;
+}
+
+.cy-avatar-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 18px 42px rgba(0, 0, 0, 0.45));
+}
+
+.cy-avatar3d-fade {
+  display: none;
+}
+
+.cy-sys-tag {
+  position: absolute;
+  bottom: 24px;
+  left: 6px;
+  z-index: 4;
+  padding: 6px 12px;
+  border-radius: 5px;
+  background: rgba(8, 12, 28, 0.92);
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  font-family: var(--cy-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--cy-cyan);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* ===== HERO BOTTOM DOCK: 2x3 TECH PILLS + 2 NEON-BRACKETED PROJECT CARDS ===== */
+.cy-hero-dock {
+  position: relative;
+  z-index: 3;
+  border-top: 1px solid rgba(92, 225, 255, 0.18);
+  background: linear-gradient(180deg, rgba(8, 12, 28, 0.72), rgba(7, 10, 24, 0.94));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: 22px 0 26px;
+}
+
+.cy-dock-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.05fr) minmax(0, 1.05fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.cy-dock-stack {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-content: center;
+}
+
+.cy-dock-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 10px;
+  border-radius: 999px;
+  background: rgba(15, 22, 46, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: var(--cy-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(235, 244, 255, 0.92);
+  white-space: nowrap;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.cy-dock-pill:hover {
+  border-color: rgba(0, 229, 255, 0.45);
+  background: rgba(0, 229, 255, 0.08);
+  transform: translateY(-2px);
+}
+
+.cy-dock-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(10, 15, 34, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cy-dock-card--cyan {
+  border-top: 2px solid var(--cy-cyan);
+  box-shadow: inset 0 1px 0 rgba(0, 229, 255, 0.35), 0 0 24px rgba(0, 229, 255, 0.08);
+}
+
+.cy-dock-card--violet {
+  border-top: 2px solid var(--cy-violet);
+  box-shadow: inset 0 1px 0 rgba(168, 85, 247, 0.35), 0 0 24px rgba(168, 85, 247, 0.08);
+}
+
+.cy-dock-card:hover {
+  transform: translateY(-3px);
+}
+
+.cy-dock-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-family: var(--cy-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.cy-dock-card-head span {
+  color: rgba(214, 226, 248, 0.6);
+  font-weight: 500;
+  margin-left: 6px;
+}
+
+.cy-dock-card-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cy-dock-badge {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 9.5px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(225, 236, 255, 0.85);
+}
+
+.cy-dock-thumb {
+  height: 76px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #080d1e;
+}
+
+.cy-dock-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Override floating old right social bar to match Cyber HUD style cleanly */
+.cyber-app .right-social-bar {
+  background: rgba(9, 14, 32, 0.78) !important;
+  border: 1px solid rgba(92, 225, 255, 0.22) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* ===== SHARED SECTION CHROME ===== */
+.cy-section {
+  position: relative;
+  padding: clamp(72px, 8vw, 110px) 0;
+  border-top: 1px solid rgba(92, 225, 255, 0.08);
+}
+
+.cy-sec-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: clamp(32px, 4vw, 52px);
+}
+
+.cy-sec-head--center {
+  align-items: center;
+  text-align: center;
+}
+
+.cy-sec-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-family: var(--cy-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cy-cyan);
+}
+
+.cy-sec-title {
+  margin: 0;
+  font-size: clamp(28px, 3.6vw, 46px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+}
+
+/* Cyber neon corner-bracket card */
+.cy-card {
+  position: relative;
+  background: var(--cy-surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.cy-card::before,
+.cy-card::after {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  transition: width 0.28s ease, height 0.28s ease, opacity 0.28s ease;
+}
+
+.cy-card::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid var(--cy-cyan);
+  border-left: 2px solid var(--cy-cyan);
+  border-top-left-radius: 14px;
+}
+
+.cy-card::after {
+  top: -1px;
+  right: -1px;
+  border-top: 2px solid var(--cy-violet);
+  border-right: 2px solid var(--cy-violet);
+  border-top-right-radius: 14px;
+}
+
+.cy-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(92, 225, 255, 0.28);
+  box-shadow: 0 22px 50px rgba(2, 5, 18, 0.6), 0 0 32px rgba(0, 229, 255, 0.1);
+}
+
+/* ===== ABOUT & TECH STACK SECTION ===== */
+.cy-about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: start;
+}
+
+.cy-about-photo {
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(92, 225, 255, 0.28);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(168, 85, 247, 0.12);
+  background: rgba(10, 16, 36, 0.7);
+}
+
+.cy-about-photo img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+}
+
+.cy-about-copy p {
+  font-size: 15.5px;
+  line-height: 1.78;
+  color: var(--cy-muted);
+  margin: 0 0 18px;
+}
+
+.cy-author-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  margin: 24px 0 28px;
+  border-radius: 12px;
+  background: rgba(12, 18, 42, 0.72);
+  border: 1px solid rgba(92, 225, 255, 0.16);
+}
+
+.cy-author-name {
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.cy-author-role {
+  font-family: var(--cy-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cy-cyan);
+  margin-top: 2px;
+}
+
+.cy-stack-block {
+  margin-top: 48px;
+}
+
+.cy-stack-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.cy-stack-card {
+  padding: 20px 22px;
+}
+
+.cy-stack-label {
+  font-family: var(--cy-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cy-cyan-soft);
+  margin-bottom: 14px;
+}
+
+.cy-tech-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cy-tech-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(235, 244, 255, 0.94);
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.cy-tech-pill:hover {
+  border-color: rgba(0, 229, 255, 0.48);
+  background: rgba(0, 229, 255, 0.08);
+  transform: translateY(-2px);
+}
+
+.cy-tech-pill-icon {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== SERVICES SECTION ===== */
+.cy-services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 22px;
+}
+
+.cy-service-card {
+  display: flex;
+  flex-direction: column;
+  padding: 28px 26px;
+}
+
+.cy-service-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.cy-service-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: var(--cy-cyan);
+  background: rgba(0, 229, 255, 0.1);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+}
+
+.cy-service-idx {
+  font-family: var(--cy-mono);
+  font-size: 12px;
+  color: var(--cy-faint);
+  letter-spacing: 0.12em;
+}
+
+.cy-service-card h3 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.cy-service-card p {
+  margin: 0 0 22px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--cy-muted);
+  flex: 1;
+}
+
+.cy-service-link {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-family: var(--cy-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cy-cyan);
+  cursor: pointer;
+  align-self: flex-start;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.cy-service-link:hover {
+  transform: translateX(4px);
+  color: #ffffff;
+}
+
+/* ===== PROJECTS SECTION (EXACT CYBER A NEON BRACKET CARDS) ===== */
+.cy-projects-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px;
+}
+
+.cy-project-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.cy-project-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 22px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.cy-project-cat {
+  font-family: var(--cy-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cy-cyan);
+}
+
+.cy-project-index {
+  font-family: var(--cy-mono);
+  font-size: 11px;
+  color: rgba(168, 85, 247, 0.9);
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(168, 85, 247, 0.12);
+  border: 1px solid rgba(168, 85, 247, 0.28);
+}
+
+.cy-project-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #0a1026;
+}
+
+.cy-project-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cy-project-card:hover .cy-project-media img {
+  transform: scale(1.04);
+}
+
+.cy-project-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 22px;
+}
+
+.cy-project-body h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.cy-project-body p {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.62;
+  color: var(--cy-muted);
+  flex: 1;
+}
+
+.cy-project-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.cy-project-tag {
+  font-family: var(--cy-mono);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 5px;
+  color: rgba(214, 232, 255, 0.85);
+  background: rgba(92, 225, 255, 0.08);
+  border: 1px solid rgba(92, 225, 255, 0.18);
+}
+
+.cy-project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cy-project-actions .cy-btn-primary,
+.cy-project-actions .cy-btn-secondary {
+  padding: 10px 18px;
+  font-size: 11.5px;
+}
+
+.cy-empty {
+  padding: 48px 24px;
+  text-align: center;
+  font-family: var(--cy-mono);
+  font-size: 13px;
+  color: var(--cy-faint);
+}
+
+/* ===== CONTACT SECTION ===== */
+.cy-contact-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 32px;
+}
+
+.cy-info-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+}
+
+.cy-info-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: var(--cy-cyan);
+  background: rgba(0, 229, 255, 0.1);
+  border: 1px solid rgba(0, 229, 255, 0.28);
+}
+
+.cy-info-card h4 {
+  margin: 0 0 3px;
+  font-family: var(--cy-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cy-faint);
+}
+
+.cy-info-card p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  word-break: break-word;
+}
+
+.cy-form-wrap {
+  padding: clamp(24px, 3.5vw, 40px);
+}
+
+.cy-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cy-form-full {
+  grid-column: 1 / -1;
+}
+
+.cy-input,
+.cy-textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(92, 225, 255, 0.18);
+  background: rgba(6, 10, 24, 0.72);
+  color: #ffffff;
+  font-family: var(--cy-font);
+  font-size: 14.5px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cy-input::placeholder,
+.cy-textarea::placeholder {
+  color: var(--cy-faint);
+}
+
+.cy-input:focus,
+.cy-textarea:focus {
+  border-color: var(--cy-cyan);
+  box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.14);
+}
+
+.cy-form-status {
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-family: var(--cy-mono);
+  font-size: 13px;
+  text-align: center;
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  background: rgba(0, 229, 255, 0.1);
+  color: var(--cy-cyan);
+}
+
+/* ===== FOOTER ===== */
+.cy-footer {
+  padding: 28px 0 40px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--cy-mono);
+  font-size: 12px;
+  color: var(--cy-faint);
+  text-align: center;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+  .cy-hero-inner {
+    grid-template-columns: 1fr;
+    text-align: left;
+  }
+  .cy-hero-visual {
+    order: -1;
+    min-height: 340px;
+    transform: none;
+  }
+  .cy-dock-grid {
+    grid-template-columns: 1fr;
+  }
+  .cy-about-grid {
+    grid-template-columns: 1fr;
+  }
+  .cy-projects-grid {
+    grid-template-columns: 1fr;
+  }
+  .cy-contact-info-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .cy-nav {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 18px 22px;
+    border-radius: 14px;
+    background: rgba(8, 12, 28, 0.96);
+    border: 1px solid rgba(92, 225, 255, 0.24);
+  }
+  .cy-nav.mobile-open {
+    display: flex;
+  }
+  .cy-header .cy-btn-resume {
+    display: none;
+  }
+  .cy-mobile-toggle {
+    display: inline-flex;
+  }
+  .cy-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .cy-sys-tag {
+    left: 12px;
+  }
+}
+

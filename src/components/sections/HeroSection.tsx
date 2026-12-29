@@ -1,8 +1,8 @@
 'use client';
 
 import React from 'react';
-import PolygonDivider from '@/components/common/PolygonDivider';
-import { getProjectImageUrl } from '@/lib/apiClient';
+import CyberHeroCanvas from '@/components/common/CyberHeroCanvas';
+import CyberAvatarVideo from '@/components/common/CyberAvatarVideo';
 import { SectionId, ProfileInfo } from '@/types';
 
 interface HeroSectionProps {
@@ -11,51 +11,71 @@ interface HeroSectionProps {
 }
 
 export default function HeroSection({ scrollTo, profile }: HeroSectionProps) {
-  const bgImg = profile?.hero_image
-    ? `url(${getProjectImageUrl(profile.hero_image)})`
-    : undefined;
+  const displayName = profile?.name || 'Nguyễn Quốc Bảo';
+  const displayRole = profile?.title || 'SOFTWARE ENGINEER';
+  const rawFirstPara = profile?.about_description
+    ? profile.about_description.split('\n')[0].trim()
+    : '';
+  const displayDesc =
+    rawFirstPara || 'Architecting resilient distributed systems & futuristic web experiences.';
 
   return (
-    <section id="home" className="hero hero-slider-wrapper hero-style-1">
-      <div className="hero-slider">
-        <div
-          className="slide"
-          style={{
-            backgroundImage: bgImg,
-            backgroundPosition: 'center right',
-            backgroundSize: 'cover',
-            backgroundRepeat: 'no-repeat',
-          }}
-        >
-          <div className="container">
-            <div className="row">
-              <div className="col col-md-10 col-sm-12 slide-caption">
-                <div className="slide-subtitle">
-                  <h4>{profile?.subtitle || (profile?.name ? `I am ${profile.name}` : '')}</h4>
-                </div>
-                <div className="slide-title">
-                  <h2>{profile?.title || ''}</h2>
-                </div>
-                <div className="btns">
-                  <a
-                    href="#contact"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      scrollTo('contact');
-                    }}
-                    className="template-btn go-contact-area"
-                  >
-                    Contact Me
-                  </a>
-                </div>
+    <section id="home" className="cy-hero">
+      {/* Subtle 3D HUD grid backdrop + receding perspective floor */}
+      <div className="cy-hero-grid" aria-hidden="true" />
+      <div className="cy-hero-floor" aria-hidden="true" />
+
+      <div className="cy-container" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+        <div className="cy-hud-frame">
+          <div className="cy-hero-inner">
+            {/* Left Column: Command Center Copy */}
+            <div className="cy-hero-copy">
+              <div className="cy-status-pill">
+                <span className="cy-status-dot" />
+                <span>STATUS: AVAILABLE FOR ARCHITECTURE &amp; DEV</span>
               </div>
+
+              <h1 className="cy-hero-name">{displayName}</h1>
+              <h2 className="cy-hero-role">{displayRole}</h2>
+
+              <p className="cy-hero-desc">{displayDesc}</p>
+
+              <div className="cy-hero-actions">
+                <button
+                  type="button"
+                  className="cy-btn-primary"
+                  onClick={() => scrollTo('portfolio')}
+                >
+                  EXPLORE WORK
+                </button>
+                <button
+                  type="button"
+                  className="cy-btn-secondary"
+                  onClick={() => scrollTo('contact')}
+                >
+                  CONNECT
+                </button>
+              </div>
+
+              <div className="cy-telemetry-row">
+                <span className="cy-chip-mono">
+                  LOC: <strong>VN // UTC+07</strong>
+                </span>
+              </div>
+            </div>
+
+            {/* Right Column: Holographic 3D Wireframe Sphere + Transparent Animated 3D Character Video */}
+            <div className="cy-hero-visual">
+              <CyberHeroCanvas />
+              <CyberAvatarVideo
+                webmSrc="/video/avatar-alpha.webm?v=3"
+                posterSrc="/video/avatar-poster.png?v=3"
+                alt={displayName}
+              />
             </div>
           </div>
         </div>
       </div>
-
-      {/* Signature Geometric Polygon Divider */}
-      <PolygonDivider variant="default" />
     </section>
   );
 }
