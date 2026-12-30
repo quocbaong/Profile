@@ -33,6 +33,8 @@ html.has-intro .right-social-bar {
   inset: 0 !important;
   width: 100vw;
   height: 100vh;
+  height: 100svh;
+  height: 100dvh;
   z-index: 2147483640 !important;
   display: none;
   overflow: hidden;
@@ -774,31 +776,325 @@ html.in-go .qb-go {
 }
 
 /* ===== RESPONSIVE ===== */
-@media (max-width: 900px) {
+
+/* Compact laptop (1101px – 1280px): keep all 12 items, pull outer edges gently inward */
+@media (max-width: 1280px) and (min-width: 1101px) {
   .qb-ref-card {
-    width: 170px;
-    padding: 12px 13px;
+    width: clamp(202px, 18.2vw, 238px);
+    padding: 15px 16px 14px;
   }
   .qb-ref-tile {
-    width: 58px;
-    height: 58px;
-    border-radius: 17px;
+    width: clamp(78px, 7.2vw, 96px);
+    height: clamp(78px, 7.2vw, 96px);
+    border-radius: 22px;
   }
-  .qb-hide-mobile {
-    display: none;
+  .qb-float-wrap[data-slot='ref-card-0'] { --x: -32vw !important; --y: -27vh !important; }
+  .qb-float-wrap[data-slot='ref-card-4'] { --x: 33vw !important; --y: 12vh !important; }
+  .qb-float-wrap[data-slot='rt-java'] { --x: -38vw !important; --y: -8vh !important; }
+  .qb-float-wrap[data-slot='rt-docker'] { --x: 39vw !important; --y: -16vh !important; }
+}
+
+/* Tablet including iPad Mini / Air / Pro 11 / Pro 13 (641px – 1100px): full 12-item 3D constellation */
+@media (max-width: 1100px) and (min-width: 641px) {
+  .qb-top {
+    padding: calc(22px + env(safe-area-inset-top)) 32px 14px;
+  }
+  .qb-brand {
+    font-size: clamp(14.5px, 1.7vw, 17px);
+  }
+  .qb-scene {
+    perspective: 1100px;
+  }
+  .qb-ref-card {
+    width: clamp(188px, 26vw, 272px);
+    padding: clamp(13px, 1.7vw, 18px) clamp(14px, 1.9vw, 20px) clamp(12px, 1.6vw, 16px);
+    border-radius: clamp(17px, 2vw, 22px);
+  }
+  .qb-ref-head {
+    gap: 7px;
+    margin-bottom: clamp(6px, 0.9vw, 10px);
+  }
+  .qb-ref-badge {
+    width: clamp(20px, 2.3vw, 24px);
+    height: clamp(20px, 2.3vw, 24px);
+    border-radius: 7px;
+  }
+  .qb-ref-cat {
+    font-size: clamp(10px, 1.1vw, 11.5px);
+  }
+  .qb-ref-title {
+    font-size: clamp(14.5px, 1.95vw, 19.5px);
+    margin-bottom: clamp(5px, 0.7vw, 7px);
+  }
+  .qb-ref-desc {
+    font-size: clamp(11px, 1.28vw, 13.5px);
+    line-height: 1.38;
+    margin-bottom: clamp(10px, 1.3vw, 14px);
+  }
+  .qb-ref-tile {
+    width: clamp(62px, 8.6vw, 94px);
+    height: clamp(62px, 8.6vw, 94px);
+    border-radius: clamp(18px, 2.4vw, 24px);
   }
   .qb-hero-title {
-    bottom: 84px;
+    left: clamp(28px, 4vw, 46px);
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    font-size: clamp(44px, 6.8vw, 74px);
+  }
+  .qb-go {
+    bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+
+  /* Ensure ALL 12 items stay visible with crisp non-overlapping 3D rhythm */
+  .qb-float-wrap.qb-hide-mobile {
+    display: block;
+  }
+
+  .qb-float-wrap[data-slot='ref-card-0'] {
+    --x: -28vw !important; --y: -29vh !important; --z: 36px !important;
+    --rx: 6deg !important; --ry: 13deg !important; --rz: 2.5deg !important;
+  }
+  .qb-float-wrap[data-slot='rt-python'] {
+    --x: 2vw !important; --y: -33vh !important; --z: -10px !important;
+    --rx: 8deg !important; --ry: 6deg !important; --rz: -8deg !important;
+  }
+  .qb-float-wrap[data-slot='ref-card-2'] {
+    --x: 28vw !important; --y: -27vh !important; --z: -24px !important;
+    --rx: 6deg !important; --ry: -6deg !important; --rz: -1.5deg !important;
+  }
+  .qb-float-wrap[data-slot='rt-java'] {
+    --x: -36vw !important; --y: -11vh !important; --z: 24px !important;
+    --rx: 4deg !important; --ry: 14deg !important; --rz: -6deg !important;
+  }
+  .qb-float-wrap[data-slot='rt-spring'] {
+    --x: -16vw !important; --y: -12vh !important; --z: -30px !important;
+    --rx: 6deg !important; --ry: 10deg !important; --rz: -9deg !important;
+  }
+  .qb-float-wrap[data-slot='ref-card-1'] {
+    --x: 6vw !important; --y: -8vh !important; --z: 56px !important;
+    --rx: 4deg !important; --ry: 8deg !important; --rz: -2deg !important;
+  }
+  .qb-float-wrap[data-slot='rt-git'] {
+    --x: 36vw !important; --y: -11vh !important; --z: -18px !important;
+    --rx: 6deg !important; --ry: -12deg !important; --rz: 6deg !important;
+  }
+  .qb-float-wrap[data-slot='ref-card-3'] {
+    --x: -24vw !important; --y: 7vh !important; --z: 30px !important;
+    --rx: 2deg !important; --ry: 10deg !important; --rz: -2deg !important;
+  }
+  .qb-float-wrap[data-slot='rt-react'] {
+    --x: 4vw !important; --y: 9vh !important; --z: 42px !important;
+    --rx: -4deg !important; --ry: -10deg !important; --rz: -10deg !important;
+  }
+  .qb-float-wrap[data-slot='ref-card-4'] {
+    --x: 29vw !important; --y: 6vh !important; --z: 14px !important;
+    --rx: -4deg !important; --ry: -12deg !important; --rz: 3deg !important;
+  }
+  .qb-float-wrap[data-slot='ref-card-5'] {
+    --x: 11vw !important; --y: 22vh !important; --z: -12px !important;
+    --rx: -5deg !important; --ry: -8deg !important; --rz: 1.5deg !important;
+  }
+  .qb-float-wrap[data-slot='rt-docker'] {
+    --x: 36vw !important; --y: 21vh !important; --z: 16px !important;
+    --rx: 4deg !important; --ry: -14deg !important; --rz: 4deg !important;
   }
 }
 
-@media (max-width: 600px) {
+/* Mobile phones (<= 640px): rich 3D vertical showcase — 4 frosted cards + ALL 6 colored logo tiles */
+@media (max-width: 640px) {
+  .qb-top {
+    padding: calc(16px + env(safe-area-inset-top)) 18px 12px;
+  }
+  .qb-brand {
+    font-size: 13.5px;
+    letter-spacing: -0.01em;
+  }
+  .qb-skip {
+    padding: 7px 14px;
+    font-size: 11px;
+  }
+  .qb-wordmark {
+    font-size: clamp(32px, 9.6vw, 56px);
+    line-height: 1.08;
+  }
+  .qb-tagline {
+    font-size: 11.5px;
+    letter-spacing: 0.2em;
+  }
+  .qb-scene {
+    perspective: 900px;
+  }
+
   .qb-ref-card {
-    width: 152px;
-    padding: 11px 12px;
+    width: clamp(152px, 41.5vw, 186px);
+    padding: 11px 12px 10px;
+    border-radius: 15px;
+  }
+  .qb-ref-head {
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+  .qb-ref-badge {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+  }
+  .qb-ref-badge svg {
+    width: 11px;
+    height: 11px;
+  }
+  .qb-ref-cat {
+    font-size: 9.5px;
+  }
+  .qb-ref-title {
+    font-size: 13px;
+    line-height: 1.22;
+    margin-bottom: 5px;
   }
   .qb-ref-desc {
+    font-size: 10.5px;
+    line-height: 1.32;
+    margin-bottom: 8px;
+    -webkit-line-clamp: 2;
+  }
+  .qb-ref-bar {
+    height: 2.5px;
+  }
+
+  .qb-ref-tile {
+    width: clamp(48px, 13.5vw, 60px);
+    height: clamp(48px, 13.5vw, 60px);
+    border-radius: 15px;
+  }
+
+  /* Keep 4 core frosted cards + ALL 6 official colored 3D logo tiles */
+  .qb-float-wrap[data-slot='ref-card-4'],
+  .qb-float-wrap[data-slot='ref-card-5'] {
     display: none;
+  }
+  .qb-float-wrap[data-slot='ref-card-1'],
+  .qb-float-wrap[data-slot='ref-card-2'],
+  .qb-float-wrap[data-slot='rt-spring'],
+  .qb-float-wrap[data-slot='rt-react'],
+  .qb-float-wrap[data-slot='rt-git'],
+  .qb-float-wrap[data-slot='rt-docker'] {
+    display: block;
+  }
+
+  /* Tier 1 (upper) */
+  .qb-float-wrap[data-slot='ref-card-0'] {
+    --x: -24vw !important; --y: -31vh !important; --z: 30px !important;
+    --rx: 6deg !important; --ry: 14deg !important; --rz: 3.5deg !important;
+  }
+  .qb-float-wrap[data-slot='rt-python'] {
+    --x: 11vw !important; --y: -35vh !important; --z: -12px !important;
+    --rx: 8deg !important; --ry: 6deg !important; --rz: -8deg !important;
+  }
+  .qb-float-wrap[data-slot='rt-git'] {
+    --x: 36vw !important; --y: -27vh !important; --z: -20px !important;
+    --rx: 6deg !important; --ry: -12deg !important; --rz: 7deg !important;
+  }
+
+  /* Tier 2 (upper-mid) */
+  .qb-float-wrap[data-slot='rt-java'] {
+    --x: -35vw !important; --y: -15vh !important; --z: 24px !important;
+    --rx: 5deg !important; --ry: 14deg !important; --rz: -7deg !important;
+  }
+  .qb-float-wrap[data-slot='ref-card-2'] {
+    --x: 22vw !important; --y: -14vh !important; --z: -10px !important;
+    --rx: 5deg !important; --ry: -10deg !important; --rz: -2deg !important;
+  }
+
+  /* Tier 3 (center) */
+  .qb-float-wrap[data-slot='ref-card-1'] {
+    --x: -20vw !important; --y: -1vh !important; --z: 48px !important;
+    --rx: 4deg !important; --ry: 10deg !important; --rz: -2.5deg !important;
+  }
+  .qb-float-wrap[data-slot='rt-spring'] {
+    --x: 29vw !important; --y: 1vh !important; --z: -22px !important;
+    --rx: 6deg !important; --ry: -10deg !important; --rz: 9deg !important;
+  }
+
+  /* Tier 4 (lower-mid, floating right above & flanking the headline) */
+  .qb-float-wrap[data-slot='rt-react'] {
+    --x: -27vw !important; --y: 13vh !important; --z: 34px !important;
+    --rx: -5deg !important; --ry: 10deg !important; --rz: -9deg !important;
+  }
+  .qb-float-wrap[data-slot='ref-card-3'] {
+    --x: 21vw !important; --y: 13vh !important; --z: 26px !important;
+    --rx: -3deg !important; --ry: -12deg !important; --rz: 2.5deg !important;
+  }
+  .qb-float-wrap[data-slot='rt-docker'] {
+    --x: 36vw !important; --y: 26vh !important; --z: 14px !important;
+    --rx: 4deg !important; --ry: -14deg !important; --rz: -5deg !important;
+  }
+
+  .qb-hero-title {
+    left: 22px;
+    right: 22px;
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    font-size: clamp(34px, 10.2vw, 52px);
+    line-height: 0.96;
+  }
+  .qb-ln:nth-child(2) {
+    padding-left: 0.42em;
+  }
+  .qb-ln:nth-child(3) {
+    padding-left: 0.85em;
+  }
+
+  .qb-go {
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    padding: 10px 18px;
+    font-size: 11.5px;
+    letter-spacing: 0.05em;
+    gap: 9px;
+    max-width: calc(100vw - 32px);
+  }
+}
+
+/* Very small phones (<= 380px): hide card desc & tighten vertical rhythm slightly */
+@media (max-width: 380px) {
+  .qb-ref-desc {
+    display: none;
+  }
+  .qb-ref-card {
+    width: 148px;
+    padding: 10px 11px;
+  }
+  .qb-ref-tile {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+  }
+  .qb-hero-title {
+    font-size: 32px;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Short landscape phones (e.g. rotated mobile height <= 520px) */
+@media (max-height: 520px) {
+  .qb-ref-desc {
+    display: none;
+  }
+  .qb-ref-card {
+    width: 170px;
+    padding: 10px 12px;
+  }
+  .qb-ref-tile {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+  }
+  .qb-hero-title {
+    bottom: 62px;
+    font-size: clamp(28px, 8.2vh, 46px);
+  }
+  .qb-go {
+    bottom: 14px;
+    padding: 8px 16px;
+    font-size: 11px;
   }
 }
 

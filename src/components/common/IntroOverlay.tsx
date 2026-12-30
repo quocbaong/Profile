@@ -778,6 +778,7 @@ export default function IntroOverlay({
             {refCards.map((card) => (
               <div
                 key={card.id}
+                data-slot={card.id}
                 className={`qb-float-wrap${card.hideMobile ? ' qb-hide-mobile' : ''}`}
                 style={card.style}
               >
@@ -804,6 +805,7 @@ export default function IntroOverlay({
             {refTiles.map((tile) => (
               <div
                 key={tile.id}
+                data-slot={tile.id}
                 className={`qb-float-wrap${tile.hideMobile ? ' qb-hide-mobile' : ''}`}
                 style={tile.style}
               >
