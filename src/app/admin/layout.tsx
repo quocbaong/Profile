@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { LayoutDashboard, FolderGit2, Briefcase, Code2, MessageSquare, User, LogOut, Menu, ExternalLink } from 'lucide-react';
+import { LayoutDashboard, FolderGit2, Briefcase, Code2, History, MessageSquare, User, LogOut, Menu, ExternalLink } from 'lucide-react';
 import { adminLogout } from '@/lib/adminApi';
 import { AdminDataProvider, useAdminData } from '@/context/AdminDataContext';
 
@@ -80,6 +80,8 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
         return 'Quản lý Dự án';
       case '/admin/services':
         return 'Quản lý Dịch vụ';
+      case '/admin/experiences':
+        return 'Quản lý Kinh nghiệm';
       case '/admin/skills':
         return 'Quản lý Kỹ năng';
       case '/admin/messages':
@@ -93,6 +95,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
     { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
     { label: 'Thông tin cá nhân', href: '/admin/settings', icon: User },
     { label: 'Dự án', href: '/admin/projects', icon: FolderGit2 },
+    { label: 'Kinh nghiệm', href: '/admin/experiences', icon: History },
     { label: 'Dịch vụ', href: '/admin/services', icon: Briefcase },
     { label: 'Kỹ năng', href: '/admin/skills', icon: Code2 },
     { label: 'Hộp thư', href: '/admin/messages', icon: MessageSquare },

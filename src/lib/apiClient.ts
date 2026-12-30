@@ -133,6 +133,20 @@ export async function fetchPublicSkills() {
   }
 }
 
+export async function fetchPublicExperiences() {
+  const baseUrl = getApiBaseUrl();
+  if (!baseUrl) return [];
+  try {
+    const res = await fetchPublicJson(`${baseUrl}/experiences`);
+    if (!res) return [];
+    const json = await res.json();
+    return json.data || [];
+  } catch (err) {
+    console.error('Error fetching experiences from API:', err);
+    return [];
+  }
+}
+
 export async function submitContactForm(data: {
   name: string;
   lastname: string;

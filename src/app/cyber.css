@@ -1159,6 +1159,474 @@ html.has-intro .cy-header {
   }
 }
 
+/* ===== EXPERIENCE TIMELINE SECTION ===== */
+.cy-timeline {
+  position: relative;
+  max-width: 1020px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+/* Continuous background track + scroll-linked glowing beam */
+.cy-timeline-track {
+  position: absolute;
+  left: 255px;
+  top: 30px;
+  bottom: 24px;
+  width: 2px;
+  border-radius: 999px;
+  background: rgba(92, 225, 255, 0.14);
+  pointer-events: none;
+}
+
+.cy-timeline-progress {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  transform-origin: top center;
+  transform: scaleY(0);
+  background: linear-gradient(180deg, var(--cy-cyan) 0%, #60a5fa 48%, var(--cy-violet) 100%);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.72), 0 0 24px rgba(168, 85, 247, 0.45);
+  will-change: transform;
+}
+
+/* Bright traveling laser head at the tip of the scroll beam */
+.cy-timeline-progress::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 10px #ffffff, 0 0 18px var(--cy-cyan), 0 0 28px rgba(168, 85, 247, 0.8);
+}
+
+.cy-timeline--single .cy-timeline-track {
+  bottom: auto;
+  height: 180px;
+  background: linear-gradient(180deg, rgba(92, 225, 255, 0.22), transparent);
+}
+
+.cy-timeline--single .cy-timeline-progress::after {
+  display: none;
+}
+
+@keyframes cyNodePulse {
+  0%, 100% {
+    box-shadow: 0 0 0 5px rgba(0, 229, 255, 0.14), 0 0 16px rgba(0, 229, 255, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 0 9px rgba(0, 229, 255, 0.04), 0 0 24px rgba(0, 229, 255, 0.95);
+  }
+}
+
+@keyframes cyNodeRipple {
+  0% {
+    opacity: 0.9;
+    transform: rotate(45deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(45deg) scale(3.2);
+  }
+}
+
+.cy-timeline-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 224px 36px minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0 14px;
+  transition: opacity 0.35s ease;
+}
+
+/* Spotlight focus on desktop when multiple experience items exist */
+@media (hover: hover) and (min-width: 861px) {
+  .cy-timeline--multi:hover .cy-timeline-item.is-visible:not(:hover) {
+    opacity: 0.68;
+  }
+  .cy-timeline--multi .cy-timeline-item.is-visible:hover {
+    opacity: 1;
+  }
+}
+
+/* Step 2: Date rail shoots outward to the left from the glowing node */
+.cy-exp-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  padding-top: 26px;
+  text-align: right;
+  opacity: 0;
+  transform: translateX(22px);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) 80ms,
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1) 80ms;
+}
+
+.cy-timeline-item.is-visible .cy-exp-rail {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.cy-timeline-item.is-visible:hover .cy-exp-rail {
+  transform: translateX(-4px);
+}
+
+.cy-exp-rail-loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--cy-faint);
+}
+
+/* Step 1: Node pops in with an expanding diamond ripple */
+.cy-timeline-node {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.cy-timeline-node::after {
+  content: '';
+  position: absolute;
+  top: 30px;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1.5px solid var(--cy-cyan);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cy-timeline-item.is-visible .cy-timeline-node::after {
+  animation: cyNodeRipple 0.9s cubic-bezier(0.16, 1, 0.3, 1) 60ms forwards;
+}
+
+.cy-timeline-dot {
+  position: relative;
+  z-index: 2;
+  margin-top: 30px;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  transform: rotate(-45deg) scale(0.35);
+  opacity: 0.35;
+  background: rgba(92, 225, 255, 0.35);
+  border: 2px solid #070b1a;
+  transition:
+    transform 0.52s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.35s ease,
+    background 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.cy-timeline-item.is-visible .cy-timeline-dot {
+  transform: rotate(45deg) scale(1);
+  opacity: 1;
+  background: var(--cy-cyan);
+  animation: cyNodePulse 2.8s ease-in-out 0.65s infinite;
+}
+
+.cy-timeline-item.is-visible:hover .cy-timeline-dot {
+  transform: rotate(135deg) scale(1.24);
+  background: #ffffff;
+  box-shadow: 0 0 0 7px rgba(0, 229, 255, 0.22), 0 0 24px rgba(0, 229, 255, 0.95);
+}
+
+/* Step 3: Card unfolds straight outward from the timeline node */
+.cy-exp-card {
+  position: relative;
+  padding: 26px 30px 24px;
+  background:
+    radial-gradient(ellipse 65% 55% at 0% 0%, rgba(0, 229, 255, 0.08), transparent 65%),
+    radial-gradient(ellipse 60% 50% at 100% 100%, rgba(168, 85, 247, 0.09), transparent 65%),
+    rgba(11, 16, 38, 0.82);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(-26px) scale(0.97);
+  clip-path: inset(0 18% 0 0 round 14px);
+  transform-origin: left top;
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) 110ms,
+    transform 0.68s cubic-bezier(0.16, 1, 0.3, 1) 110ms,
+    clip-path 0.72s cubic-bezier(0.16, 1, 0.3, 1) 110ms,
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.cy-timeline-item.is-visible .cy-exp-card {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+  clip-path: inset(0 0% 0 0 round 14px);
+}
+
+.cy-timeline-item:hover .cy-exp-card {
+  border-color: rgba(0, 229, 255, 0.42);
+  box-shadow:
+    0 24px 56px rgba(2, 5, 18, 0.68),
+    0 0 34px rgba(0, 229, 255, 0.14);
+}
+
+.cy-timeline-item:hover .cy-exp-period {
+  border-color: rgba(0, 229, 255, 0.65);
+  background: rgba(0, 229, 255, 0.15);
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.22);
+}
+
+.cy-exp-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid rgba(92, 225, 255, 0.12);
+}
+
+.cy-exp-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.cy-exp-icon {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: var(--cy-cyan);
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.16), rgba(168, 85, 247, 0.14));
+  border: 1px solid rgba(0, 229, 255, 0.32);
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.12);
+  transition: transform 0.28s ease, box-shadow 0.28s ease;
+}
+
+.cy-timeline-item:hover .cy-exp-icon {
+  transform: scale(1.06);
+  box-shadow: 0 0 22px rgba(0, 229, 255, 0.28);
+}
+
+.cy-exp-role {
+  margin: 0 0 4px;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+.cy-exp-company {
+  font-size: 14.5px;
+  font-weight: 600;
+  background: linear-gradient(90deg, #00e5ff, #8ab4ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.cy-exp-head-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.cy-exp-idx {
+  font-family: var(--cy-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(168, 85, 247, 0.88);
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(168, 85, 247, 0.12);
+  border: 1px solid rgba(168, 85, 247, 0.28);
+}
+
+.cy-exp-period {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-family: var(--cy-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--cy-cyan);
+  background: rgba(0, 229, 255, 0.09);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.1);
+  white-space: nowrap;
+  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cy-exp-period--mobile,
+.cy-exp-loc-mobile {
+  display: none;
+}
+
+.cy-exp-list {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cy-exp-list li {
+  position: relative;
+  padding-left: 20px;
+  font-size: 14.5px;
+  line-height: 1.66;
+  color: rgba(218, 229, 248, 0.86);
+  opacity: 0;
+  transform: translateX(-10px);
+  transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cy-timeline-item.is-visible .cy-exp-list li {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.cy-exp-list li::before {
+  content: '▸';
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 13px;
+  line-height: 1.85;
+  color: var(--cy-cyan);
+  text-shadow: 0 0 8px rgba(0, 229, 255, 0.6);
+}
+
+.cy-exp-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cy-timeline-item.is-visible .cy-exp-foot {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.cy-exp-stack-label {
+  font-family: var(--cy-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--cy-faint);
+}
+
+.cy-exp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cy-exp-tag {
+  font-family: var(--cy-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 11px;
+  border-radius: 999px;
+  color: rgba(226, 238, 255, 0.9);
+  background: rgba(92, 225, 255, 0.08);
+  border: 1px solid rgba(92, 225, 255, 0.22);
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.cy-exp-tag:hover {
+  color: #ffffff;
+  background: rgba(0, 229, 255, 0.16);
+  border-color: rgba(0, 229, 255, 0.52);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 860px) {
+  .cy-timeline-track {
+    left: 8px;
+    top: 26px;
+    bottom: 20px;
+  }
+  .cy-timeline-item {
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 0 14px;
+  }
+  .cy-exp-rail {
+    display: none;
+  }
+  .cy-timeline-dot {
+    margin-top: 26px;
+  }
+  .cy-exp-card {
+    padding: 20px 18px 18px;
+  }
+  .cy-exp-head {
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+  }
+  .cy-exp-head-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .cy-exp-period--mobile {
+    display: inline-flex;
+  }
+  .cy-exp-loc-mobile {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--cy-faint);
+    margin: -4px 0 14px;
+  }
+  .cy-exp-role {
+    font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cy-timeline-item,
+  .cy-exp-rail,
+  .cy-exp-card,
+  .cy-exp-foot,
+  .cy-exp-list li {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+  .cy-timeline-dot,
+  .cy-timeline-node::after {
+    animation: none !important;
+  }
+}
+
 /* ===== SERVICES SECTION ===== */
 .cy-services-grid {
   display: flex;

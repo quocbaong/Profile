@@ -10,6 +10,7 @@ interface HeaderProps {
   mobileMenuOpen: boolean;
   setMobileMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
   profile?: ProfileInfo | null;
+  showExperience?: boolean;
 }
 
 export default function Header({
@@ -18,10 +19,12 @@ export default function Header({
   mobileMenuOpen,
   setMobileMenuOpen,
   profile,
+  showExperience = false,
 }: HeaderProps) {
   const navItems: { id: SectionId; label: string }[] = [
     { id: 'home', label: 'HOME' },
     { id: 'about', label: 'ABOUT' },
+    ...(showExperience ? [{ id: 'experience' as SectionId, label: 'EXPERIENCE' }] : []),
     { id: 'service', label: 'STACK' },
     { id: 'portfolio', label: 'PROJECTS' },
     { id: 'contact', label: 'CONTACT' },

@@ -5,6 +5,7 @@ import {
   getAdminProjects,
   getAdminServices,
   getAdminSkills,
+  getAdminExperiences,
   getAdminMessages,
   getAdminProfile,
   getDashboardStats,
@@ -38,6 +39,18 @@ export interface SkillItem {
   category: string;
   icon?: string;
   color: string;
+  sort_order: number;
+  is_active: boolean;
+}
+
+export interface ExperienceItem {
+  id: number;
+  role: string;
+  company: string;
+  location?: string;
+  period: string;
+  description: string;
+  tags?: string;
   sort_order: number;
   is_active: boolean;
 }
@@ -83,12 +96,14 @@ interface AdminDataContextType {
   projects: ProjectItem[];
   services: ServiceItem[];
   skills: SkillItem[];
+  experiences: ExperienceItem[];
   messages: ContactMessageItem[];
   profile: ProfileData | null;
   stats: DashboardStats;
   refreshProjects: () => Promise<void>;
   refreshServices: () => Promise<void>;
   refreshSkills: () => Promise<void>;
+  refreshExperiences: () => Promise<void>;
   refreshMessages: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   refreshStats: () => Promise<void>;
@@ -102,6 +117,7 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [skills, setSkills] = useState<SkillItem[]>([]);
+  const [experiences, setExperiences] = useState<ExperienceItem[]>([]);
   const [messages, setMessages] = useState<ContactMessageItem[]>([]);
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [stats, setStats] = useState<DashboardStats>({
@@ -132,6 +148,13 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
     } catch {}
   }, []);
 
+  const refreshExperiences = useCallback(async () => {
+    try {
+      const data = await getAdminExperiences();
+      if (data && Array.isArray(data)) setExperiences(data);
+    } catch {}
+  }, []);
+
   const refreshMessages = useCallback(async () => {
     try {
       const data = await getAdminMessages();
@@ -158,11 +181,12 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
       refreshProjects(),
       refreshServices(),
       refreshSkills(),
+      refreshExperiences(),
       refreshMessages(),
       refreshProfile(),
       refreshStats(),
     ]);
-  }, [refreshProjects, refreshServices, refreshSkills, refreshMessages, refreshProfile, refreshStats]);
+  }, [refreshProjects, refreshServices, refreshSkills, refreshExperiences, refreshMessages, refreshProfile, refreshStats]);
 
   useEffect(() => {
     const token = typeof window !== 'undefined' ? localStorage.getItem('admin_token') : null;
@@ -182,12 +206,14 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
         projects,
         services,
         skills,
+        experiences,
         messages,
         profile,
         stats,
         refreshProjects,
         refreshServices,
         refreshSkills,
+        refreshExperiences,
         refreshMessages,
         refreshProfile,
         refreshStats,

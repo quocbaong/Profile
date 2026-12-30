@@ -22,6 +22,16 @@ export interface TechItem {
   icon?: string;
 }
 
+export interface Experience {
+  id: string;
+  role: string;
+  company: string;
+  location?: string;
+  period: string;
+  description: string;
+  tags?: string;
+}
+
 export interface ContactFormData {
   name: string;
   lastname: string;
@@ -30,7 +40,7 @@ export interface ContactFormData {
   message: string;
 }
 
-export type SectionId = 'home' | 'about' | 'service' | 'portfolio' | 'skills' | 'contact';
+export type SectionId = 'home' | 'about' | 'experience' | 'service' | 'portfolio' | 'skills' | 'contact';
 
 export interface ProfileInfo {
   name?: string;

@@ -9,17 +9,19 @@ import SocialBar from '@/components/common/SocialBar';
 import ScrollToTop from '@/components/common/ScrollToTop';
 import HeroSection from '@/components/sections/HeroSection';
 import AboutSection from '@/components/sections/AboutSection';
+import ExperienceSection from '@/components/sections/ExperienceSection';
 import ServiceSection from '@/components/sections/ServiceSection';
 import PortfolioSection from '@/components/sections/PortfolioSection';
 import ContactSection from '@/components/sections/ContactSection';
 import '@/app/cyber.css';
-import { SectionId, ContactFormData, ProfileInfo, Project, Service, TechItem } from '@/types';
+import { SectionId, ContactFormData, ProfileInfo, Project, Service, TechItem, Experience } from '@/types';
 
 interface PortfolioClientProps {
   initialProfile?: ProfileInfo | null;
   initialProjects?: Project[];
   initialServices?: Service[];
   initialSkills?: TechItem[];
+  initialExperiences?: Experience[];
 }
 
 export default function PortfolioClient({
@@ -27,10 +29,12 @@ export default function PortfolioClient({
   initialProjects = [],
   initialServices = [],
   initialSkills = [],
+  initialExperiences = [],
 }: PortfolioClientProps) {
   const [activeSection, setActiveSection] = useState<string>('home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [profile, setProfile] = useState<ProfileInfo | null>(initialProfile);
+  const [hasExperiences, setHasExperiences] = useState<boolean>(initialExperiences.length > 0);
   const [formData, setFormData] = useState<ContactFormData>({
     name: '',
     lastname: '',
@@ -61,7 +65,7 @@ export default function PortfolioClient({
   // Scroll spy to update active nav link
   useEffect(() => {
     const handleScroll = () => {
-      const sections: SectionId[] = ['home', 'about', 'service', 'portfolio', 'contact'];
+      const sections: SectionId[] = ['home', 'about', 'experience', 'service', 'portfolio', 'contact'];
       const scrollPos = window.scrollY + 200;
 
       for (let i = sections.length - 1; i >= 0; i--) {
@@ -117,6 +121,7 @@ export default function PortfolioClient({
         mobileMenuOpen={mobileMenuOpen}
         setMobileMenuOpen={setMobileMenuOpen}
         profile={profile}
+        showExperience={hasExperiences}
       />
 
       {/* Fixed Right Social Bar */}
@@ -126,6 +131,7 @@ export default function PortfolioClient({
       <main>
         <HeroSection scrollTo={scrollTo} profile={profile} />
         <AboutSection scrollTo={scrollTo} profile={profile} initialSkills={initialSkills} />
+        <ExperienceSection initialExperiences={initialExperiences} onHasData={setHasExperiences} />
         <ServiceSection scrollTo={scrollTo} initialServices={initialServices} />
         <PortfolioSection initialProjects={initialProjects} />
         <ContactSection

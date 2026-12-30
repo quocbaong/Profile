@@ -151,6 +151,32 @@ export async function deleteSkill(id: string | number) {
   });
 }
 
+export async function getAdminExperiences() {
+  return adminFetch('/experiences');
+}
+
+export async function createExperience(experience: unknown) {
+  return adminFetch('/experiences', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(experience),
+  });
+}
+
+export async function updateExperience(id: string | number, experience: unknown) {
+  return adminFetch(`/experiences/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(experience),
+  });
+}
+
+export async function deleteExperience(id: string | number) {
+  return adminFetch(`/experiences/${id}`, {
+    method: 'DELETE',
+  });
+}
+
 export async function getAdminProfile() {
   return adminFetch('/profile');
 }

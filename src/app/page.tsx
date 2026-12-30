@@ -5,9 +5,10 @@ import {
   fetchPublicProjects,
   fetchPublicServices,
   fetchPublicSkills,
+  fetchPublicExperiences,
   getProjectImageUrl,
 } from '@/lib/apiClient';
-import { Project, Service, TechItem } from '@/types';
+import { Project, Service, TechItem, Experience } from '@/types';
 
 export const revalidate = 60;
 
@@ -57,11 +58,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 export default async function Home() {
-  const [profile, rawProjects, rawServices, rawSkills] = await Promise.all([
+  const [profile, rawProjects, rawServices, rawSkills, rawExperiences] = await Promise.all([
     fetchPublicProfile(),
     fetchPublicProjects(),
     fetchPublicServices(),
     fetchPublicSkills(),
+    fetchPublicExperiences(),
   ]);
   const projects: Project[] = Array.isArray(rawProjects)
     ? rawProjects.map((p: unknown) => {
@@ -102,12 +104,28 @@ export default async function Home() {
       })
     : [];
 
+  const experiences: Experience[] = Array.isArray(rawExperiences)
+    ? rawExperiences.map((e: unknown) => {
+        const item = (e && typeof e === 'object' ? e : {}) as Record<string, unknown>;
+        return {
+          id: String(item.id || ''),
+          role: typeof item.role === 'string' ? item.role : '',
+          company: typeof item.company === 'string' ? item.company : '',
+          location: typeof item.location === 'string' ? item.location : undefined,
+          period: typeof item.period === 'string' ? item.period : '',
+          description: typeof item.description === 'string' ? item.description : '',
+          tags: typeof item.tags === 'string' ? item.tags : undefined,
+        };
+      })
+    : [];
+
   return (
     <PortfolioClient
       initialProfile={profile}
       initialProjects={projects}
       initialServices={services}
       initialSkills={skills}
+      initialExperiences={experiences}
     />
   );
 }
