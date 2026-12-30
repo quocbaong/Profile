@@ -650,11 +650,205 @@ html.has-intro .cy-header {
   display: block;
 }
 
-/* Override floating old right social bar to match Cyber HUD style cleanly */
+/* Override floating old right social bar to match Cyber A HUD style cleanly */
 .cyber-app .right-social-bar {
-  background: rgba(9, 14, 32, 0.78) !important;
+  right: 24px !important;
+  top: 50% !important;
+  transform: translateY(-50%) scale(0.88) !important;
+  transform-origin: center right !important;
+  gap: 18px !important;
+  padding: 22px 8px !important;
+  border-radius: 14px !important;
+  background: rgba(8, 12, 28, 0.82) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
   border: 1px solid rgba(92, 225, 255, 0.22) !important;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55) !important;
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(92, 225, 255, 0.14) !important;
+  cursor: pointer !important;
+  transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.28s ease, box-shadow 0.28s ease !important;
+}
+
+.cyber-app .right-social-bar::before,
+.cyber-app .right-social-bar::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 2px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.cyber-app .right-social-bar::before {
+  top: -1px;
+  background: var(--cy-cyan);
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.75);
+}
+
+.cyber-app .right-social-bar::after {
+  bottom: -1px;
+  background: var(--cy-violet);
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.75);
+}
+
+.cyber-app .right-social-bar:hover {
+  transform: translateY(-50%) scale(1.15) !important;
+  border-color: rgba(0, 229, 255, 0.42) !important;
+  box-shadow:
+    0 20px 48px rgba(0, 0, 0, 0.65),
+    0 0 26px rgba(0, 229, 255, 0.12) !important;
+}
+
+.cyber-app .right-social-bar .social-text {
+  font-family: var(--cy-mono) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 3px !important;
+  color: var(--cy-cyan-soft) !important;
+  gap: 12px !important;
+}
+
+.cyber-app .right-social-bar .social-text::before {
+  width: 24px !important;
+  height: 1px !important;
+  background: linear-gradient(90deg, rgba(168, 85, 247, 0.35), rgba(0, 229, 255, 0.85)) !important;
+}
+
+.cyber-app .right-social-bar:hover .social-text {
+  color: var(--cy-cyan) !important;
+}
+
+.cyber-app .right-social-bar:hover .social-text::before {
+  width: 28px !important;
+  background: linear-gradient(90deg, var(--cy-violet), var(--cy-cyan)) !important;
+}
+
+.cyber-app .right-social-bar .social-icons {
+  gap: 12px !important;
+}
+
+.cyber-app .right-social-bar .social-icons a {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 8px !important;
+  font-size: 17px !important;
+  color: rgba(214, 228, 255, 0.8) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+.cyber-app .right-social-bar .social-icons a:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+}
+
+.cyber-app .right-social-bar .social-icons a:hover .fa-github {
+  color: #ffffff !important;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.8)) !important;
+}
+
+.cyber-app .right-social-bar .social-icons a:hover .fa-linkedin {
+  color: #0a66c2 !important;
+  filter: drop-shadow(0 0 8px rgba(10, 102, 194, 0.85)) !important;
+}
+
+.cyber-app .right-social-bar .social-icons a:hover .fa-facebook {
+  color: #1877f2 !important;
+  filter: drop-shadow(0 0 8px rgba(24, 119, 242, 0.85)) !important;
+}
+
+.cyber-app .right-social-bar .social-icons a:hover .fa-instagram {
+  color: #e4405f !important;
+  filter: drop-shadow(0 0 8px rgba(228, 64, 95, 0.85)) !important;
+}
+
+/* Override floating Scroll-to-Top button to match Cyber A HUD style */
+.cyber-app ul.smothscroll {
+  right: 26px !important;
+  bottom: 26px !important;
+  z-index: 999 !important;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.28s ease, visibility 0.28s ease, transform 0.28s ease;
+}
+
+.cyber-app ul.smothscroll.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.cyber-app ul.smothscroll a {
+  position: relative !important;
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 10px !important;
+  background: rgba(8, 12, 28, 0.86) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(92, 225, 255, 0.34) !important;
+  color: var(--cy-cyan) !important;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.55),
+    0 0 18px rgba(0, 229, 255, 0.14) !important;
+  transition: transform 0.24s ease, border-color 0.24s ease, background 0.24s ease, box-shadow 0.24s ease, color 0.24s ease !important;
+}
+
+.cyber-app ul.smothscroll a::before,
+.cyber-app ul.smothscroll a::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+}
+
+.cyber-app ul.smothscroll a::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid var(--cy-cyan);
+  border-left: 2px solid var(--cy-cyan);
+  border-top-left-radius: 10px;
+}
+
+.cyber-app ul.smothscroll a::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid var(--cy-violet);
+  border-right: 2px solid var(--cy-violet);
+  border-bottom-right-radius: 10px;
+}
+
+.cyber-app ul.smothscroll a svg {
+  transition: transform 0.24s ease !important;
+}
+
+.cyber-app ul.smothscroll a:hover {
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(168, 85, 247, 0.2)) !important;
+  border-color: rgba(0, 229, 255, 0.72) !important;
+  color: #ffffff !important;
+  transform: translateY(-3px) !important;
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.6),
+    0 0 24px rgba(0, 229, 255, 0.34) !important;
+}
+
+.cyber-app ul.smothscroll a:hover svg {
+  transform: translateY(-2px) !important;
+}
+
+@media (max-width: 768px) {
+  .cyber-app ul.smothscroll {
+    right: 16px !important;
+    bottom: 16px !important;
+  }
 }
 
 /* ===== SHARED SECTION CHROME ===== */
