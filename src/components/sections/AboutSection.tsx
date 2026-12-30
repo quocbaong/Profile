@@ -17,32 +17,53 @@ interface TechMainCategory {
   match: (item: TechItem) => boolean;
 }
 
+const normalizeCategory = (category?: string) => (category || '').trim().toLowerCase();
+
+const KNOWN_TECH_CATEGORIES = new Set([
+  'language',
+  'frontend',
+  'backend',
+  'database',
+  'devops',
+  'cloud',
+  'tools',
+]);
+
 const TECH_CATEGORIES: TechMainCategory[] = [
   {
     id: 'languages',
-    label: '01 // Languages',
-    match: (s) => (s.category || '').toLowerCase() === 'language',
+    label: 'Languages',
+    match: (s) => normalizeCategory(s.category) === 'language',
   },
   {
     id: 'frameworks',
-    label: '02 // Frontend & Backend',
+    label: 'Frontend & Backend',
     match: (s) => {
-      const c = (s.category || '').toLowerCase();
+      const c = normalizeCategory(s.category);
       return c === 'frontend' || c === 'backend';
     },
   },
   {
     id: 'cloud_devops',
-    label: '03 // Database, Cloud & Tools',
+    label: 'DB & Tools',
     match: (s) => {
-      const c = (s.category || '').toLowerCase();
-      return c === 'database' || c === 'devops' || c === 'tools';
+      const c = normalizeCategory(s.category);
+      return c === 'database' || c === 'devops' || c === 'cloud' || c === 'tools';
     },
+  },
+  {
+    id: 'other',
+    label: 'Other',
+    match: (s) => !KNOWN_TECH_CATEGORIES.has(normalizeCategory(s.category)),
   },
 ];
 
+const MAX_COLLAPSED_SKILLS = 10;
+
 export default function AboutSection({ scrollTo, profile, initialSkills = [] }: AboutSectionProps) {
   const [skills, setSkills] = useState<TechItem[]>(initialSkills);
+  const [activeTechTab, setActiveTechTab] = useState<string>('all');
+  const [showAllSkills, setShowAllSkills] = useState<boolean>(false);
 
   useEffect(() => {
     if (initialSkills.length === 0) {
@@ -64,7 +85,20 @@ export default function AboutSection({ scrollTo, profile, initialSkills = [] }: 
   }, [initialSkills]);
 
   const photo = profile?.about_image ? getProjectImageUrl(profile.about_image) : '/images/about.jpg';
-  const paragraphs = (profile?.about_description || '').split('\n\n').filter(Boolean);
+  const paragraphs = (profile?.about_description || '')
+    .split(/\r?\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const visibleTabs = TECH_CATEGORIES.filter((cat) => skills.some((s) => cat.match(s)));
+  const activeCat = visibleTabs.find((cat) => cat.id === activeTechTab);
+  const filteredSkills = activeCat ? skills.filter((s) => activeCat.match(s)) : skills;
+  const shouldClampAll = activeTechTab === 'all' && filteredSkills.length > MAX_COLLAPSED_SKILLS;
+  const displayedSkills =
+    shouldClampAll && !showAllSkills
+      ? filteredSkills.slice(0, MAX_COLLAPSED_SKILLS - 1)
+      : filteredSkills;
+  const hiddenCount = filteredSkills.length - displayedSkills.length;
 
   return (
     <section id="about" className="cy-section">
@@ -117,40 +151,90 @@ export default function AboutSection({ scrollTo, profile, initialSkills = [] }: 
                 )}
               </div>
             </div>
+
+            {skills.length > 0 && (
+              <div className="cy-stack-block">
+                <div className="cy-stack-topbar">
+                  <span className="cy-sec-kicker">{'// TECH_STACK'}</span>
+                  <div className="cy-stack-tabs" role="tablist" aria-label="Filter tech stack">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={activeTechTab === 'all'}
+                      className={`cy-stack-tab ${activeTechTab === 'all' ? 'active' : ''}`}
+                      onClick={() => {
+                        setActiveTechTab('all');
+                        setShowAllSkills(false);
+                      }}
+                    >
+                      ALL
+                    </button>
+                    {visibleTabs.map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTechTab === cat.id}
+                        className={`cy-stack-tab ${activeTechTab === cat.id ? 'active' : ''}`}
+                        onClick={() => {
+                          setActiveTechTab(cat.id);
+                          setShowAllSkills(false);
+                        }}
+                      >
+                        {cat.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="cy-stack-tile-grid">
+                  {displayedSkills.map((tech) => (
+                    <div
+                      key={`${activeTechTab}-${tech.name}`}
+                      className="cy-stack-tile"
+                      style={{ '--tile-accent': tech.color || '#00e5ff' } as React.CSSProperties}
+                      title={tech.name}
+                    >
+                      <span
+                        className="cy-stack-tile-icon"
+                        style={{ color: tech.color || '#5ce1ff' }}
+                      >
+                        <TechIcon name={tech.name} icon={tech.icon} monochrome={false} />
+                      </span>
+                      <span className="cy-stack-tile-name">{tech.name}</span>
+                    </div>
+                  ))}
+
+                  {shouldClampAll && !showAllSkills && (
+                    <button
+                      type="button"
+                      className="cy-stack-tile cy-stack-tile--more"
+                      onClick={() => setShowAllSkills(true)}
+                      aria-label={`Show ${hiddenCount} more skills`}
+                    >
+                      <span className="cy-stack-tile-count">+{hiddenCount}</span>
+                      <span className="cy-stack-tile-name">More</span>
+                    </button>
+                  )}
+
+                  {shouldClampAll && showAllSkills && (
+                    <button
+                      type="button"
+                      className="cy-stack-tile cy-stack-tile--more"
+                      onClick={() => setShowAllSkills(false)}
+                      aria-label="Show fewer skills"
+                    >
+                      <span className="cy-stack-tile-icon">
+                        <i className="fa fa-chevron-up" style={{ fontSize: '18px' }} />
+                      </span>
+                      <span className="cy-stack-tile-name">Less</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </div>
-
-        {skills.length > 0 && (
-          <div className="cy-stack-block">
-            <div className="cy-sec-head" style={{ marginBottom: '22px' }}>
-              <span className="cy-sec-kicker">{'// TECH_STACK'}</span>
-            </div>
-            <div className="cy-stack-groups">
-              {TECH_CATEGORIES.map((cat) => {
-                const items = skills.filter((s) => cat.match(s));
-                if (items.length === 0) return null;
-                return (
-                  <div key={cat.id} className="cy-card cy-stack-card">
-                    <div className="cy-stack-label">{cat.label}</div>
-                    <div className="cy-tech-pills">
-                      {items.map((tech) => (
-                        <div key={tech.name} className="cy-tech-pill">
-                          <span
-                            className="cy-tech-pill-icon"
-                            style={{ color: tech.color || '#5ce1ff' }}
-                          >
-                            <TechIcon name={tech.name} icon={tech.icon} monochrome={false} />
-                          </span>
-                          <span>{tech.name}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </div>
     </section>
   );

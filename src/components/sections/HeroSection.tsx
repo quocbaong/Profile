@@ -13,9 +13,12 @@ interface HeroSectionProps {
 export default function HeroSection({ scrollTo, profile }: HeroSectionProps) {
   const displayName = profile?.name || 'Nguyễn Quốc Bảo';
   const displayRole = profile?.title || 'SOFTWARE ENGINEER';
-  const rawFirstPara = profile?.about_description
-    ? profile.about_description.split('\n')[0].trim()
-    : '';
+  const displayStatus = profile?.subtitle?.trim() || 'STATUS: AVAILABLE FOR ARCHITECTURE & DEV';
+  const displayLoc = profile?.address?.trim() || 'VN // UTC+07';
+  const rawFirstPara = (profile?.about_description || '')
+    .split(/\r?\n+/)
+    .map((p) => p.trim())
+    .find(Boolean) || '';
   const displayDesc =
     rawFirstPara || 'Architecting resilient distributed systems & futuristic web experiences.';
 
@@ -32,7 +35,7 @@ export default function HeroSection({ scrollTo, profile }: HeroSectionProps) {
             <div className="cy-hero-copy">
               <div className="cy-status-pill">
                 <span className="cy-status-dot" />
-                <span>STATUS: AVAILABLE FOR ARCHITECTURE &amp; DEV</span>
+                <span>{displayStatus}</span>
               </div>
 
               <h1 className="cy-hero-name">{displayName}</h1>
@@ -59,7 +62,7 @@ export default function HeroSection({ scrollTo, profile }: HeroSectionProps) {
 
               <div className="cy-telemetry-row">
                 <span className="cy-chip-mono">
-                  LOC: <strong>VN // UTC+07</strong>
+                  LOC: <strong>{displayLoc}</strong>
                 </span>
               </div>
             </div>

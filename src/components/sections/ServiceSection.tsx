@@ -30,6 +30,13 @@ export default function ServiceSection({ scrollTo, initialServices = [] }: Servi
     }
   }, [initialServices]);
 
+  const gridClass =
+    services.length === 1
+      ? 'cy-services-grid cy-services-grid--1'
+      : services.length === 2 || services.length === 4
+        ? 'cy-services-grid cy-services-grid--2'
+        : 'cy-services-grid cy-services-grid--3';
+
   return (
     <section id="service" className="cy-section">
       <div className="cy-container">
@@ -38,7 +45,7 @@ export default function ServiceSection({ scrollTo, initialServices = [] }: Servi
           <h2 className="cy-sec-title">Systems &amp; Services</h2>
         </div>
 
-        <div className="cy-services-grid">
+        <div className={gridClass}>
           {services.map((service, idx) => (
             <div key={idx} className="cy-card cy-service-card">
               <div className="cy-service-top">

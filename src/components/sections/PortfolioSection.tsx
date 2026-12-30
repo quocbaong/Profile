@@ -76,23 +76,21 @@ export default function PortfolioSection({ initialProjects = [] }: PortfolioSect
                 .filter(Boolean);
 
               return (
-                <article key={project.id} className="cy-card cy-project-card">
-                  <div className="cy-project-head">
-                    <span className="cy-project-cat">
-                      {project.category || 'PROJECT'}
-                    </span>
-                    <span className="cy-project-index">
-                      SYS // {String(idx + 1).padStart(2, '0')}
-                    </span>
+                <article key={project.id} className="cy-card cy-project-card cy-project-card--overlay">
+                  <div className="cy-project-media">
+                    {project.image && <img src={project.image} alt={project.title} />}
                   </div>
 
-                  {project.image && (
-                    <div className="cy-project-media">
-                      <img src={project.image} alt={project.title} />
+                  <div className="cy-project-overlay">
+                    <div className="cy-project-overlay-meta">
+                      <span className="cy-project-cat">
+                        {project.category || 'PROJECT'}
+                      </span>
+                      <span className="cy-project-index">
+                        SYS // {String(idx + 1).padStart(2, '0')}
+                      </span>
                     </div>
-                  )}
 
-                  <div className="cy-project-body">
                     <h3>{project.title}</h3>
                     <p>{project.description}</p>
 
