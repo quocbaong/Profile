@@ -71,7 +71,7 @@ export default function PortfolioSection({ initialProjects = [] }: PortfolioSect
           <div className="cy-projects-grid">
             {projects.map((project, idx) => {
               const tagList = (project.tags || '')
-                .split(/[,|·]/)
+                .split(/[,|·•]/)
                 .map((t) => t.trim())
                 .filter(Boolean);
 
