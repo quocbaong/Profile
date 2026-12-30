@@ -1449,6 +1449,12 @@ html.has-intro .cy-header {
   border: 1px solid rgba(168, 85, 247, 0.28);
 }
 
+@media (hover: hover) and (pointer: fine) and (min-width: 1025px) {
+  .cy-project-index {
+    display: none;
+  }
+}
+
 .cy-project-media {
   position: relative;
   aspect-ratio: 16 / 9;
