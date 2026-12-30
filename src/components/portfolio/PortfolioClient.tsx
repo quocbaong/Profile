@@ -137,7 +137,9 @@ export default function PortfolioClient({
         />
         <footer className="cy-footer">
           <div className="cy-container">
-            © 2026 {profile?.name || 'Nguyễn Quốc Bảo'} {'//'} NQB.DEV
+            <p className="cy-footer-copy">
+              © 2026 {(profile?.name || 'Nguyễn Quốc Bảo').trim()}
+            </p>
           </div>
         </footer>
         <ScrollToTop />
