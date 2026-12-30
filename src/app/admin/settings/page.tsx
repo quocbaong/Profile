@@ -4,10 +4,12 @@ import React, { useEffect, useState } from 'react';
 import { updateAdminProfile, uploadImageFile } from '@/lib/adminApi';
 import { getProjectImageUrl } from '@/lib/apiClient';
 import { useAdminData } from '@/context/AdminDataContext';
+import { useAdminFeedback } from '@/context/AdminToastContext';
 import { Save, Upload, CheckCircle2, User, Mail, Globe, Sparkles, FileText, ExternalLink } from 'lucide-react';
 
 export default function AdminSettingsPage() {
   const { profile, refreshProfile } = useAdminData();
+  const { toast } = useAdminFeedback();
   const [saving, setSaving] = useState(false);
   const [uploadingHero, setUploadingHero] = useState(false);
   const [uploadingAbout, setUploadingAbout] = useState(false);
@@ -62,10 +64,11 @@ export default function AdminSettingsPage() {
       if (res && res.url) {
         if (type === 'hero') setFormData((prev) => ({ ...prev, hero_image: res.url }));
         else setFormData((prev) => ({ ...prev, about_image: res.url }));
+        toast.success('Đã tải ảnh lên thành công!');
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Tải ảnh thất bại';
-      alert(msg);
+      toast.error(msg);
     } finally {
       if (type === 'hero') setUploadingHero(false);
       else setUploadingAbout(false);
@@ -80,10 +83,11 @@ export default function AdminSettingsPage() {
       const res = await uploadImageFile(file);
       if (res && res.url) {
         setFormData((prev) => ({ ...prev, resume_url: res.url }));
+        toast.success('Đã tải file CV lên thành công!');
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Tải file CV thất bại';
-      alert(msg);
+      toast.error(msg);
     } finally {
       setUploadingCV(false);
     }
@@ -99,7 +103,12 @@ export default function AdminSettingsPage() {
       await updateAdminProfile(formData);
       await refreshProfile();
       setStatusMsg({ text: 'Cập nhật thông tin thành công!', isError: false });
+      toast.success('Cập nhật thông tin thành công!');
     } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Cập nhật thông tin thất bại';
+      setStatusMsg({ text: msg, isError: true });
+      toast.error(msg);
+    } finally {
       setSaving(false);
       setTimeout(() => setStatusMsg({ text: '', isError: false }), 4000);
     }

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { createService, updateService, deleteService } from '@/lib/adminApi';
 import { useAdminData } from '@/context/AdminDataContext';
+import { useAdminFeedback } from '@/context/AdminToastContext';
 import { Plus, Edit, Trash2, X, CheckCircle, XCircle } from 'lucide-react';
 
 interface ServiceItem {
@@ -26,6 +27,7 @@ const ICON_PRESETS = [
 
 export default function AdminServicesPage() {
   const { services, refreshServices } = useAdminData();
+  const { toast, confirm } = useAdminFeedback();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
 
@@ -69,25 +71,35 @@ export default function AdminServicesPage() {
     try {
       if (editingId !== null) {
         await updateService(editingId, formData);
+        toast.success('Đã cập nhật dịch vụ thành công!');
       } else {
         await createService(formData);
+        toast.success('Đã thêm dịch vụ mới!');
       }
       setModalOpen(false);
       await refreshServices();
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Lỗi khi lưu dịch vụ';
       setErrorMsg(errorMessage);
+      toast.error(errorMessage);
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Bạn có chắc chắn muốn xóa dịch vụ này?')) return;
+    const ok = await confirm({
+      title: 'Xóa dịch vụ',
+      message: 'Bạn có chắc chắn muốn xóa dịch vụ này? Hành động này không thể hoàn tác.',
+      confirmText: 'Xóa dịch vụ',
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await deleteService(id);
       await refreshServices();
+      toast.success('Đã xóa dịch vụ!');
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Xóa thất bại';
-      alert(errorMessage);
+      toast.error(errorMessage);
     }
   };
 

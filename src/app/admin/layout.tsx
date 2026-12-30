@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { LayoutDashboard, FolderGit2, Briefcase, Code2, History, MessageSquare, User, LogOut, Menu, ExternalLink } from 'lucide-react';
 import { adminLogout } from '@/lib/adminApi';
 import { AdminDataProvider, useAdminData } from '@/context/AdminDataContext';
+import { AdminFeedbackProvider } from '@/context/AdminToastContext';
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -20,7 +21,9 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
   return (
     <AdminDataProvider>
-      <AdminLayoutContent>{children}</AdminLayoutContent>
+      <AdminFeedbackProvider>
+        <AdminLayoutContent>{children}</AdminLayoutContent>
+      </AdminFeedbackProvider>
     </AdminDataProvider>
   );
 }

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { createProject, updateProject, deleteProject, uploadImageFile } from '@/lib/adminApi';
 import { getProjectImageUrl } from '@/lib/apiClient';
 import { useAdminData } from '@/context/AdminDataContext';
+import { useAdminFeedback } from '@/context/AdminToastContext';
 import { Plus, Edit, Trash2, Upload, X, CheckCircle, XCircle } from 'lucide-react';
 
 interface ProjectItem {
@@ -20,6 +21,7 @@ interface ProjectItem {
 }
 export default function AdminProjectsPage() {
   const { projects, refreshProjects } = useAdminData();
+  const { toast, confirm } = useAdminFeedback();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
 
@@ -81,10 +83,12 @@ export default function AdminProjectsPage() {
       const res = await uploadImageFile(file);
       if (res && res.url) {
         setFormData({ ...formData, image: res.url });
+        toast.success('Đã tải ảnh dự án lên!');
       }
     } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : 'Upload failed';
+      const errorMessage = err instanceof Error ? err.message : 'Tải ảnh thất bại';
       setErrorMsg(errorMessage);
+      toast.error(errorMessage);
     } finally {
       setUploading(false);
     }
@@ -95,25 +99,35 @@ export default function AdminProjectsPage() {
     try {
       if (editingId !== null) {
         await updateProject(editingId, formData);
+        toast.success('Đã cập nhật dự án thành công!');
       } else {
         await createProject(formData);
+        toast.success('Đã thêm dự án mới!');
       }
       setModalOpen(false);
       await refreshProjects();
     } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : 'Operation failed';
+      const errorMessage = err instanceof Error ? err.message : 'Lưu dự án thất bại';
       setErrorMsg(errorMessage);
+      toast.error(errorMessage);
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Bạn có chắc chắn muốn xóa dự án này?')) return;
+    const ok = await confirm({
+      title: 'Xóa dự án',
+      message: 'Bạn có chắc chắn muốn xóa dự án này? Hành động này không thể hoàn tác.',
+      confirmText: 'Xóa dự án',
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await deleteProject(id);
       await refreshProjects();
+      toast.success('Đã xóa dự án!');
     } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : 'Delete failed';
-      alert(errorMessage);
+      const errorMessage = err instanceof Error ? err.message : 'Xóa dự án thất bại';
+      toast.error(errorMessage);
     }
   };
 

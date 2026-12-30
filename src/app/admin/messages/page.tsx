@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import { markMessageRead, deleteMessage } from '@/lib/adminApi';
 import { useAdminData } from '@/context/AdminDataContext';
-import { Mail, MailOpen, Trash2, Eye, X, Clock } from 'lucide-react';
+import { useAdminFeedback } from '@/context/AdminToastContext';
+import { Mail, Trash2, Eye, X, Clock } from 'lucide-react';
 
 interface ContactMessageItem {
   id: number;
@@ -18,6 +19,7 @@ interface ContactMessageItem {
 
 export default function AdminMessagesPage() {
   const { messages, refreshMessages } = useAdminData();
+  const { toast, confirm } = useAdminFeedback();
   const [selectedMsg, setSelectedMsg] = useState<ContactMessageItem | null>(null);
 
   const handleView = async (msg: ContactMessageItem) => {
@@ -33,16 +35,23 @@ export default function AdminMessagesPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Bạn có chắc chắn muốn xóa tin nhắn này?')) return;
+    const ok = await confirm({
+      title: 'Xóa tin nhắn',
+      message: 'Bạn có chắc chắn muốn xóa tin nhắn này? Hành động này không thể hoàn tác.',
+      confirmText: 'Xóa tin nhắn',
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await deleteMessage(id);
       await refreshMessages();
       if (selectedMsg && selectedMsg.id === id) {
         setSelectedMsg(null);
       }
+      toast.success('Đã xóa tin nhắn!');
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Xóa thất bại';
-      alert(errorMessage);
+      toast.error(errorMessage);
     }
   };
 

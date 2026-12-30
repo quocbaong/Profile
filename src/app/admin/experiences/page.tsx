@@ -3,10 +3,12 @@
 import React, { useState } from 'react';
 import { createExperience, updateExperience, deleteExperience } from '@/lib/adminApi';
 import { useAdminData, ExperienceItem } from '@/context/AdminDataContext';
+import { useAdminFeedback } from '@/context/AdminToastContext';
 import { Plus, Edit, Trash2, X, CheckCircle, XCircle } from 'lucide-react';
 
 export default function AdminExperiencesPage() {
   const { experiences, refreshExperiences } = useAdminData();
+  const { toast, confirm } = useAdminFeedback();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
 
@@ -61,25 +63,35 @@ export default function AdminExperiencesPage() {
     try {
       if (editingId !== null) {
         await updateExperience(editingId, formData);
+        toast.success('Đã cập nhật kinh nghiệm thành công!');
       } else {
         await createExperience(formData);
+        toast.success('Đã thêm kinh nghiệm mới!');
       }
       setModalOpen(false);
       await refreshExperiences();
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Lỗi khi lưu kinh nghiệm';
       setErrorMsg(errorMessage);
+      toast.error(errorMessage);
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Bạn có chắc chắn muốn xóa kinh nghiệm này?')) return;
+    const ok = await confirm({
+      title: 'Xóa kinh nghiệm',
+      message: 'Bạn có chắc chắn muốn xóa kinh nghiệm này? Hành động này không thể hoàn tác.',
+      confirmText: 'Xóa kinh nghiệm',
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await deleteExperience(id);
       await refreshExperiences();
+      toast.success('Đã xóa kinh nghiệm!');
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Xóa thất bại';
-      alert(errorMessage);
+      toast.error(errorMessage);
     }
   };
 

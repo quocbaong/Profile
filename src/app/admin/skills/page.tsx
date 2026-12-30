@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { createSkill, updateSkill, deleteSkill, uploadImageFile } from '@/lib/adminApi';
 import { useAdminData } from '@/context/AdminDataContext';
+import { useAdminFeedback } from '@/context/AdminToastContext';
 import TechIcon from '@/components/common/TechIcon';
 import { Plus, Edit, Trash2, X, CheckCircle, XCircle, Upload, ChevronDown } from 'lucide-react';
 
@@ -18,6 +19,7 @@ interface SkillItem {
 
 export default function AdminSkillsPage() {
   const { skills, refreshSkills } = useAdminData();
+  const { toast, confirm } = useAdminFeedback();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
 
@@ -68,10 +70,11 @@ export default function AdminSkillsPage() {
       const res = await uploadImageFile(file);
       if (res && res.url) {
         setFormData((prev) => ({ ...prev, icon: res.url }));
+        toast.success('Đã tải logo kỹ năng lên!');
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Tải logo thất bại';
-      alert(msg);
+      toast.error(msg);
     } finally {
       setUploadingLogo(false);
     }
@@ -83,25 +86,35 @@ export default function AdminSkillsPage() {
     try {
       if (editingId !== null) {
         await updateSkill(editingId, formData);
+        toast.success('Đã cập nhật kỹ năng thành công!');
       } else {
         await createSkill(formData);
+        toast.success('Đã thêm kỹ năng mới!');
       }
       setModalOpen(false);
       await refreshSkills();
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Lỗi khi lưu kỹ năng';
       setErrorMsg(errorMessage);
+      toast.error(errorMessage);
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Bạn có chắc chắn muốn xóa kỹ năng này?')) return;
+    const ok = await confirm({
+      title: 'Xóa kỹ năng',
+      message: 'Bạn có chắc chắn muốn xóa kỹ năng này? Hành động này không thể hoàn tác.',
+      confirmText: 'Xóa kỹ năng',
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await deleteSkill(id);
       await refreshSkills();
+      toast.success('Đã xóa kỹ năng!');
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Xóa thất bại';
-      alert(errorMessage);
+      toast.error(errorMessage);
     }
   };
 
