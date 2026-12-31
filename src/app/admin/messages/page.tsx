@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { markMessageRead, deleteMessage } from '@/lib/adminApi';
 import { useAdminData } from '@/context/AdminDataContext';
 import { useAdminFeedback } from '@/context/AdminToastContext';
-import { Mail, Trash2, Eye, X, Clock } from 'lucide-react';
+import { Mail, Trash2, Eye, X, Clock, Reply } from 'lucide-react';
 
 interface ContactMessageItem {
   id: number;
@@ -28,8 +28,9 @@ export default function AdminMessagesPage() {
       try {
         await markMessageRead(msg.id);
         await Promise.all([refreshMessages(), refreshStats()]);
-      } catch {
-        // ignore error
+      } catch (err: unknown) {
+        const msgErr = err instanceof Error ? err.message : 'Không thể đánh dấu tin nhắn đã đọc';
+        toast.error(msgErr);
       }
     }
   };
@@ -228,24 +229,45 @@ export default function AdminMessagesPage() {
                 <Trash2 size={14} /> Xóa tin nhắn
               </button>
 
-              <button
-                onClick={() => setSelectedMsg(null)}
-                style={{
-                  backgroundColor: '#ffffff',
-                  color: '#334155',
-                  border: '1px solid #cbd5e1',
-                  padding: '0.55rem 1.5rem',
-                  borderRadius: '0.5rem',
-                  fontWeight: 600,
-                  fontSize: '0.8125rem',
-                  cursor: 'pointer',
-                  transition: 'background-color 0.15s',
-                }}
-                onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#f8fafc'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#ffffff'; }}
-              >
-                Đóng
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+                <a
+                  href={`mailto:${selectedMsg.email}?subject=${encodeURIComponent(selectedMsg.subject ? `Re: ${selectedMsg.subject}` : 'Re: Liên hệ từ Portfolio')}`}
+                  style={{
+                    backgroundColor: '#2563eb',
+                    color: '#ffffff',
+                    border: '1px solid #2563eb',
+                    padding: '0.55rem 1.1rem',
+                    borderRadius: '0.5rem',
+                    fontWeight: 600,
+                    fontSize: '0.8125rem',
+                    textDecoration: 'none',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.375rem',
+                  }}
+                >
+                  <Reply size={14} /> Trả lời qua Email
+                </a>
+
+                <button
+                  onClick={() => setSelectedMsg(null)}
+                  style={{
+                    backgroundColor: '#ffffff',
+                    color: '#334155',
+                    border: '1px solid #cbd5e1',
+                    padding: '0.55rem 1.5rem',
+                    borderRadius: '0.5rem',
+                    fontWeight: 600,
+                    fontSize: '0.8125rem',
+                    cursor: 'pointer',
+                    transition: 'background-color 0.15s',
+                  }}
+                  onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#ffffff'; }}
+                >
+                  Đóng
+                </button>
+              </div>
             </div>
           </div>
         </div>
