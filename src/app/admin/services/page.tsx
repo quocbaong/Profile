@@ -26,7 +26,7 @@ const ICON_PRESETS = [
 ];
 
 export default function AdminServicesPage() {
-  const { services, refreshServices } = useAdminData();
+  const { services, refreshServices, refreshStats } = useAdminData();
   const { toast, confirm } = useAdminFeedback();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -77,7 +77,7 @@ export default function AdminServicesPage() {
         toast.success('Đã thêm dịch vụ mới!');
       }
       setModalOpen(false);
-      await refreshServices();
+      await Promise.all([refreshServices(), refreshStats()]);
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Lỗi khi lưu dịch vụ';
       setErrorMsg(errorMessage);
@@ -95,7 +95,7 @@ export default function AdminServicesPage() {
     if (!ok) return;
     try {
       await deleteService(id);
-      await refreshServices();
+      await Promise.all([refreshServices(), refreshStats()]);
       toast.success('Đã xóa dịch vụ!');
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Xóa thất bại';

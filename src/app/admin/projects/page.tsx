@@ -20,7 +20,7 @@ interface ProjectItem {
   is_active: boolean;
 }
 export default function AdminProjectsPage() {
-  const { projects, refreshProjects } = useAdminData();
+  const { projects, refreshProjects, refreshStats } = useAdminData();
   const { toast, confirm } = useAdminFeedback();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -105,7 +105,7 @@ export default function AdminProjectsPage() {
         toast.success('Đã thêm dự án mới!');
       }
       setModalOpen(false);
-      await refreshProjects();
+      await Promise.all([refreshProjects(), refreshStats()]);
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Lưu dự án thất bại';
       setErrorMsg(errorMessage);
@@ -123,7 +123,7 @@ export default function AdminProjectsPage() {
     if (!ok) return;
     try {
       await deleteProject(id);
-      await refreshProjects();
+      await Promise.all([refreshProjects(), refreshStats()]);
       toast.success('Đã xóa dự án!');
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Xóa dự án thất bại';

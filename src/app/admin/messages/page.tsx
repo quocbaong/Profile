@@ -18,7 +18,7 @@ interface ContactMessageItem {
 }
 
 export default function AdminMessagesPage() {
-  const { messages, refreshMessages } = useAdminData();
+  const { messages, refreshMessages, refreshStats } = useAdminData();
   const { toast, confirm } = useAdminFeedback();
   const [selectedMsg, setSelectedMsg] = useState<ContactMessageItem | null>(null);
 
@@ -27,7 +27,7 @@ export default function AdminMessagesPage() {
     if (!msg.is_read) {
       try {
         await markMessageRead(msg.id);
-        await refreshMessages();
+        await Promise.all([refreshMessages(), refreshStats()]);
       } catch {
         // ignore error
       }
@@ -44,7 +44,7 @@ export default function AdminMessagesPage() {
     if (!ok) return;
     try {
       await deleteMessage(id);
-      await refreshMessages();
+      await Promise.all([refreshMessages(), refreshStats()]);
       if (selectedMsg && selectedMsg.id === id) {
         setSelectedMsg(null);
       }

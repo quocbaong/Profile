@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { updateAdminProfile, uploadImageFile } from '@/lib/adminApi';
+import { updateAdminProfile, uploadImageFile, changeAdminPassword } from '@/lib/adminApi';
 import { getProjectImageUrl } from '@/lib/apiClient';
 import { useAdminData } from '@/context/AdminDataContext';
 import { useAdminFeedback } from '@/context/AdminToastContext';
-import { Save, Upload, CheckCircle2, User, Mail, Globe, Sparkles, FileText, ExternalLink } from 'lucide-react';
+import { Save, Upload, CheckCircle2, User, Mail, Globe, Sparkles, FileText, ExternalLink, Lock } from 'lucide-react';
 
 export default function AdminSettingsPage() {
   const { profile, refreshProfile } = useAdminData();
@@ -15,6 +15,12 @@ export default function AdminSettingsPage() {
   const [uploadingAbout, setUploadingAbout] = useState(false);
   const [uploadingCV, setUploadingCV] = useState(false);
   const [statusMsg, setStatusMsg] = useState({ text: '', isError: false });
+  const [changingPwd, setChangingPwd] = useState(false);
+  const [pwdForm, setPwdForm] = useState({
+    old_password: '',
+    new_password: '',
+    confirm_password: '',
+  });
 
   const [formData, setFormData] = useState({
     name: profile?.name || '',
@@ -114,6 +120,29 @@ export default function AdminSettingsPage() {
     }
   };
 
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pwdForm.new_password.length < 6) {
+      toast.error('Mật khẩu mới phải có ít nhất 6 ký tự.');
+      return;
+    }
+    if (pwdForm.new_password !== pwdForm.confirm_password) {
+      toast.error('Mật khẩu xác nhận không khớp.');
+      return;
+    }
+    setChangingPwd(true);
+    try {
+      await changeAdminPassword(pwdForm.old_password, pwdForm.new_password);
+      setPwdForm({ old_password: '', new_password: '', confirm_password: '' });
+      toast.success('Đã đổi mật khẩu thành công!');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Đổi mật khẩu thất bại';
+      toast.error(msg);
+    } finally {
+      setChangingPwd(false);
+    }
+  };
+
   return (
     <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
       <div style={{ marginBottom: '2rem' }}>
@@ -173,18 +202,24 @@ export default function AdminSettingsPage() {
             </div>
 
             <div style={{ marginBottom: '1.25rem' }}>
-              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Lời chào phụ (Hero Subtitle)</label>
+              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Dòng trạng thái trên Hero (Status Pill / Subtitle)</label>
               <input
                 type="text"
                 value={formData.subtitle}
                 onChange={(e) => setFormData({ ...formData, subtitle: e.target.value })}
-                placeholder="I am Nguyễn Quốc Bảo"
+                placeholder="STATUS: AVAILABLE FOR ARCHITECTURE & DEV"
                 style={{ width: '100%', backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '0.5rem', padding: '0.625rem 0.875rem', color: '#0f172a', outline: 'none' }}
               />
+              <p style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '0.35rem', marginBottom: 0 }}>
+                Hiển thị trong thanh trạng thái phía trên tên ở màn hình đầu (Hero).
+              </p>
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Ảnh nền Hero Banner</label>
+              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Ảnh nền Hero Banner (Phiên bản cũ — không dùng ở UI mới)</label>
+              <p style={{ fontSize: '0.75rem', color: '#64748b', marginTop: 0, marginBottom: '0.5rem' }}>
+                Giao diện Cyber HUD mới đang dùng video avatar 3D cố định (<code>/video/avatar-alpha.webm</code>), nên ảnh này chỉ lưu dự phòng trong DB.
+              </p>
               <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                 <input
                   type="text"
@@ -233,6 +268,9 @@ export default function AdminSettingsPage() {
                 placeholder="Đoạn văn tự giới thiệu quá trình học tập, kinh nghiệm và đam mê công nghệ..."
                 style={{ width: '100%', backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '0.5rem', padding: '0.625rem 0.875rem', color: '#0f172a', outline: 'none', lineHeight: 1.6 }}
               />
+              <p style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '0.35rem', marginBottom: 0 }}>
+                Mỗi lần xuống dòng sẽ tách thành 1 đoạn riêng ở mục About. <strong>Đoạn đầu tiên</strong> cũng được dùng làm mô tả ngắn trên màn hình Hero.
+              </p>
             </div>
 
             <div>
@@ -364,7 +402,7 @@ export default function AdminSettingsPage() {
             </div>
 
             <div style={{ marginBottom: '1.5rem' }}>
-              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Địa chỉ liên hệ</label>
+              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Địa chỉ / Khu vực (Contact &amp; chip LOC trên Hero)</label>
               <input
                 type="text"
                 value={formData.address}
@@ -424,7 +462,7 @@ export default function AdminSettingsPage() {
           </div>
 
           {/* Submit Action Bar */}
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1.5rem', paddingBottom: '2.5rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.5rem' }}>
             <button
               type="submit"
               disabled={saving}
@@ -446,6 +484,88 @@ export default function AdminSettingsPage() {
             >
               <Save size={18} />
               <span>{saving ? 'Đang lưu...' : 'Lưu tất cả thay đổi'}</span>
+            </button>
+          </div>
+        </form>
+
+        {/* Independent Password Change Card */}
+        <form
+          onSubmit={handleChangePassword}
+          style={{
+            marginTop: '2rem',
+            marginBottom: '2.5rem',
+            backgroundColor: '#ffffff',
+            border: '1px solid #e2e8f0',
+            borderRadius: '0.75rem',
+            padding: '1.75rem',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.25rem', borderBottom: '1px solid #f1f5f9', paddingBottom: '0.75rem' }}>
+            <Lock size={20} color="#2563eb" />
+            <h2 style={{ fontSize: '1.125rem', fontWeight: 700, color: '#0f172a', margin: 0 }}>Bảo mật Tài khoản Admin (Đổi mật khẩu)</h2>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.25rem', marginBottom: '1.25rem' }}>
+            <div>
+              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Mật khẩu hiện tại *</label>
+              <input
+                type="password"
+                required
+                value={pwdForm.old_password}
+                onChange={(e) => setPwdForm({ ...pwdForm, old_password: e.target.value })}
+                placeholder="Nhập mật khẩu hiện tại"
+                style={{ width: '100%', backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '0.5rem', padding: '0.625rem 0.875rem', color: '#0f172a', outline: 'none' }}
+              />
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Mật khẩu mới * (tối thiểu 6 ký tự)</label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={pwdForm.new_password}
+                onChange={(e) => setPwdForm({ ...pwdForm, new_password: e.target.value })}
+                placeholder="Nhập mật khẩu mới"
+                style={{ width: '100%', backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '0.5rem', padding: '0.625rem 0.875rem', color: '#0f172a', outline: 'none' }}
+              />
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Xác nhận mật khẩu mới *</label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={pwdForm.confirm_password}
+                onChange={(e) => setPwdForm({ ...pwdForm, confirm_password: e.target.value })}
+                placeholder="Nhập lại mật khẩu mới"
+                style={{ width: '100%', backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '0.5rem', padding: '0.625rem 0.875rem', color: '#0f172a', outline: 'none' }}
+              />
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button
+              type="submit"
+              disabled={changingPwd}
+              style={{
+                backgroundColor: '#0f172a',
+                color: '#ffffff',
+                border: 'none',
+                padding: '0.7rem 1.5rem',
+                borderRadius: '0.5rem',
+                fontWeight: 600,
+                fontSize: '0.875rem',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+              }}
+            >
+              <Lock size={16} />
+              <span>{changingPwd ? 'Đang cập nhật...' : 'Đổi mật khẩu'}</span>
             </button>
           </div>
         </form>

@@ -18,7 +18,7 @@ interface SkillItem {
 }
 
 export default function AdminSkillsPage() {
-  const { skills, refreshSkills } = useAdminData();
+  const { skills, refreshSkills, refreshStats } = useAdminData();
   const { toast, confirm } = useAdminFeedback();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -92,7 +92,7 @@ export default function AdminSkillsPage() {
         toast.success('Đã thêm kỹ năng mới!');
       }
       setModalOpen(false);
-      await refreshSkills();
+      await Promise.all([refreshSkills(), refreshStats()]);
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Lỗi khi lưu kỹ năng';
       setErrorMsg(errorMessage);
@@ -110,7 +110,7 @@ export default function AdminSkillsPage() {
     if (!ok) return;
     try {
       await deleteSkill(id);
-      await refreshSkills();
+      await Promise.all([refreshSkills(), refreshStats()]);
       toast.success('Đã xóa kỹ năng!');
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Xóa thất bại';
@@ -264,6 +264,7 @@ export default function AdminSkillsPage() {
                     <option value="Backend">Backend</option>
                     <option value="Frontend">Frontend</option>
                     <option value="Database">Database</option>
+                    <option value="Cloud">Cloud</option>
                     <option value="DevOps">DevOps</option>
                     <option value="Language">Language</option>
                     <option value="Tools">Tools</option>

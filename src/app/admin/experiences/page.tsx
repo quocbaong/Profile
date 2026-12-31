@@ -7,7 +7,7 @@ import { useAdminFeedback } from '@/context/AdminToastContext';
 import { Plus, Edit, Trash2, X, CheckCircle, XCircle } from 'lucide-react';
 
 export default function AdminExperiencesPage() {
-  const { experiences, refreshExperiences } = useAdminData();
+  const { experiences, refreshExperiences, refreshStats } = useAdminData();
   const { toast, confirm } = useAdminFeedback();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -69,7 +69,7 @@ export default function AdminExperiencesPage() {
         toast.success('Đã thêm kinh nghiệm mới!');
       }
       setModalOpen(false);
-      await refreshExperiences();
+      await Promise.all([refreshExperiences(), refreshStats()]);
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Lỗi khi lưu kinh nghiệm';
       setErrorMsg(errorMessage);
@@ -87,7 +87,7 @@ export default function AdminExperiencesPage() {
     if (!ok) return;
     try {
       await deleteExperience(id);
-      await refreshExperiences();
+      await Promise.all([refreshExperiences(), refreshStats()]);
       toast.success('Đã xóa kinh nghiệm!');
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Xóa thất bại';

@@ -56,6 +56,14 @@ export async function getDashboardStats() {
   return adminFetch('/dashboard/stats');
 }
 
+export async function changeAdminPassword(oldPassword: string, newPassword: string) {
+  return adminFetch('/change-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ old_password: oldPassword, new_password: newPassword }),
+  });
+}
+
 export async function getAdminProjects() {
   return adminFetch('/projects');
 }

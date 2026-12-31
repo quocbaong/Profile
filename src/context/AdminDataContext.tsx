@@ -69,6 +69,12 @@ export interface ContactMessageItem {
 export interface DashboardStats {
   total_projects: number;
   active_projects: number;
+  total_services?: number;
+  active_services?: number;
+  total_skills?: number;
+  active_skills?: number;
+  total_experiences?: number;
+  active_experiences?: number;
   total_messages: number;
   unread_messages: number;
 }
@@ -123,6 +129,12 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
   const [stats, setStats] = useState<DashboardStats>({
     total_projects: 0,
     active_projects: 0,
+    total_services: 0,
+    active_services: 0,
+    total_skills: 0,
+    active_skills: 0,
+    total_experiences: 0,
+    active_experiences: 0,
     total_messages: 0,
     unread_messages: 0,
   });
