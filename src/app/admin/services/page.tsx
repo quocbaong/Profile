@@ -44,6 +44,7 @@ export default function AdminServicesPage() {
 
   const handleOpenAdd = () => {
     setEditingId(null);
+    setErrorMsg('');
     setFormData({
       title: '',
       icon_class: 'fi flaticon-laptop',
@@ -56,6 +57,7 @@ export default function AdminServicesPage() {
 
   const handleOpenEdit = (s: ServiceItem) => {
     setEditingId(s.id);
+    setErrorMsg('');
     setFormData({
       title: s.title,
       icon_class: s.icon_class || 'fi flaticon-laptop',
@@ -125,6 +127,7 @@ export default function AdminServicesPage() {
             <thead>
               <tr style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#475569', fontSize: '0.8125rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 <th style={{ padding: '0.875rem 1.25rem', width: '60px', textAlign: 'center' }}>STT</th>
+                <th style={{ padding: '0.875rem 1.25rem', width: '80px', textAlign: 'center' }}>Icon</th>
                 <th style={{ padding: '0.875rem 1.25rem' }}>Tên Dịch vụ</th>
                 <th style={{ padding: '0.875rem 1.25rem' }}>Mô tả</th>
                 <th style={{ padding: '0.875rem 1.25rem' }}>Trạng thái</th>
@@ -132,38 +135,64 @@ export default function AdminServicesPage() {
               </tr>
             </thead>
             <tbody>
-              {services.map((s, idx) => (
-                <tr key={s.id} style={{ borderBottom: '1px solid #f1f5f9', transition: 'background-color 0.15s' }}>
-                  <td style={{ padding: '1rem 1.25rem', textAlign: 'center', color: '#64748b', fontWeight: 600, fontSize: '0.875rem', verticalAlign: 'middle' }}>
-                    {idx + 1}
-                  </td>
-                  <td style={{ padding: '1rem 1.25rem', verticalAlign: 'middle' }}>
-                    <p style={{ fontWeight: 600, color: '#0f172a', fontSize: '0.925rem', margin: 0 }}>{s.title}</p>
-                  </td>
-                  <td style={{ padding: '1rem 1.25rem', color: '#475569', fontSize: '0.85rem', maxWidth: '380px' }}>{s.description}</td>
-                  <td style={{ padding: '1rem 1.25rem', verticalAlign: 'middle' }}>
-                    {s.is_active ? (
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', backgroundColor: '#ecfdf5', color: '#059669', border: '1px solid #a7f3d0', padding: '0.2rem 0.5rem', borderRadius: '1rem', fontSize: '0.75rem', fontWeight: 600 }}>
-                        <CheckCircle size={12} /> Hiển thị
-                      </span>
-                    ) : (
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', backgroundColor: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', padding: '0.2rem 0.5rem', borderRadius: '1rem', fontSize: '0.75rem', fontWeight: 600 }}>
-                        <XCircle size={12} /> Đang ẩn
-                      </span>
-                    )}
-                  </td>
-                  <td style={{ padding: '1rem 1.25rem', verticalAlign: 'middle' }}>
-                    <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center' }}>
-                      <button onClick={() => handleOpenEdit(s)} style={{ backgroundColor: '#f1f5f9', color: '#334155', border: '1px solid #cbd5e1', padding: '0.45rem', borderRadius: '0.375rem', cursor: 'pointer', display: 'flex' }} title="Chỉnh sửa">
-                        <Edit size={15} />
-                      </button>
-                      <button onClick={() => handleDelete(s.id)} style={{ backgroundColor: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', padding: '0.45rem', borderRadius: '0.375rem', cursor: 'pointer', display: 'flex' }} title="Xóa">
-                        <Trash2 size={15} />
-                      </button>
-                    </div>
+              {services.length === 0 ? (
+                <tr>
+                  <td colSpan={6} style={{ padding: '2.5rem 1.25rem', textAlign: 'center', color: '#64748b', fontSize: '0.9rem' }}>
+                    Chưa có dịch vụ nào. Bấm &ldquo;Thêm Dịch vụ&rdquo; để bắt đầu.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                services.map((s, idx) => (
+                  <tr key={s.id} style={{ borderBottom: '1px solid #f1f5f9', transition: 'background-color 0.15s' }}>
+                    <td style={{ padding: '1rem 1.25rem', textAlign: 'center', color: '#64748b', fontWeight: 600, fontSize: '0.875rem', verticalAlign: 'middle' }}>
+                      {idx + 1}
+                    </td>
+                    <td style={{ padding: '1rem 1.25rem', textAlign: 'center', verticalAlign: 'middle' }}>
+                      <div
+                        style={{
+                          width: '40px',
+                          height: '40px',
+                          borderRadius: '0.5rem',
+                          backgroundColor: '#eff6ff',
+                          border: '1px solid #bfdbfe',
+                          color: '#2563eb',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                        title={s.icon_class || 'fi flaticon-laptop'}
+                      >
+                        <i className={s.icon_class || 'fi flaticon-laptop'} style={{ fontSize: '20px' }} />
+                      </div>
+                    </td>
+                    <td style={{ padding: '1rem 1.25rem', verticalAlign: 'middle' }}>
+                      <p style={{ fontWeight: 600, color: '#0f172a', fontSize: '0.925rem', margin: 0 }}>{s.title}</p>
+                    </td>
+                    <td style={{ padding: '1rem 1.25rem', color: '#475569', fontSize: '0.85rem', maxWidth: '380px' }}>{s.description}</td>
+                    <td style={{ padding: '1rem 1.25rem', verticalAlign: 'middle' }}>
+                      {s.is_active ? (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', backgroundColor: '#ecfdf5', color: '#059669', border: '1px solid #a7f3d0', padding: '0.2rem 0.5rem', borderRadius: '1rem', fontSize: '0.75rem', fontWeight: 600 }}>
+                          <CheckCircle size={12} /> Hiển thị
+                        </span>
+                      ) : (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', backgroundColor: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', padding: '0.2rem 0.5rem', borderRadius: '1rem', fontSize: '0.75rem', fontWeight: 600 }}>
+                          <XCircle size={12} /> Đang ẩn
+                        </span>
+                      )}
+                    </td>
+                    <td style={{ padding: '1rem 1.25rem', verticalAlign: 'middle' }}>
+                      <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center' }}>
+                        <button onClick={() => handleOpenEdit(s)} style={{ backgroundColor: '#f1f5f9', color: '#334155', border: '1px solid #cbd5e1', padding: '0.45rem', borderRadius: '0.375rem', cursor: 'pointer', display: 'flex' }} title="Chỉnh sửa">
+                          <Edit size={15} />
+                        </button>
+                        <button onClick={() => handleDelete(s.id)} style={{ backgroundColor: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', padding: '0.45rem', borderRadius: '0.375rem', cursor: 'pointer', display: 'flex' }} title="Xóa">
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
