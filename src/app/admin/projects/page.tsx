@@ -5,7 +5,8 @@ import { createProject, updateProject, deleteProject, uploadImageFile } from '@/
 import { getProjectImageUrl } from '@/lib/apiClient';
 import { useAdminData } from '@/context/AdminDataContext';
 import { useAdminFeedback } from '@/context/AdminToastContext';
-import { Plus, Edit, Trash2, Upload, X, CheckCircle, XCircle } from 'lucide-react';
+import { Plus, Edit, Trash2, Upload, X, CheckCircle, XCircle, Image as ImageIcon } from 'lucide-react';
+import FieldHint from '@/components/admin/FieldHint';
 
 interface ProjectItem {
   id: number;
@@ -43,6 +44,7 @@ export default function AdminProjectsPage() {
 
   const handleOpenAdd = () => {
     setEditingId(null);
+    setErrorMsg('');
     setFormData({
       title: '',
       category: '',
@@ -59,6 +61,7 @@ export default function AdminProjectsPage() {
 
   const handleOpenEdit = (p: ProjectItem) => {
     setEditingId(p.id);
+    setErrorMsg('');
     setFormData({
       title: p.title,
       category: p.category,
@@ -161,57 +164,84 @@ export default function AdminProjectsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {projects.map((p, idx) => {
-                    const imgUrl = getProjectImageUrl(p.image);
-                    return (
-                      <tr key={p.id} style={{ borderBottom: '1px solid #f1f5f9', transition: 'background-color 0.15s' }}>
-                        <td style={{ padding: '1rem 1.25rem', textAlign: 'center', color: '#64748b', fontWeight: 600, fontSize: '0.875rem', verticalAlign: 'middle' }}>
-                          {idx + 1}
-                        </td>
-                        <td style={{ padding: '1rem 1.25rem', verticalAlign: 'middle' }}>
-                          <img
-                            src={imgUrl}
-                            alt={p.title}
-                            style={{
-                              width: '64px',
-                              height: '44px',
-                              objectFit: 'cover',
-                              borderRadius: '0.375rem',
-                              backgroundColor: '#f1f5f9',
-                              border: '1px solid #e2e8f0',
-                              boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
-                            }}
-                          />
-                        </td>
-                        <td style={{ padding: '0.875rem 1.25rem', verticalAlign: 'middle' }}>
-                          <p style={{ fontWeight: 600, color: '#0f172a', fontSize: '0.925rem', lineHeight: 1.25, margin: 0 }}>{p.title}</p>
-                        </td>
-                        <td style={{ padding: '1rem 1.25rem', color: '#334155', fontSize: '0.875rem' }}>{p.category}</td>
-                        <td style={{ padding: '1rem 1.25rem', color: '#64748b', fontSize: '0.85rem' }}>{p.tags}</td>
-                        <td style={{ padding: '1rem 1.25rem' }}>
-                          {p.is_active ? (
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', backgroundColor: '#ecfdf5', color: '#059669', border: '1px solid #a7f3d0', padding: '0.2rem 0.5rem', borderRadius: '1rem', fontSize: '0.75rem', fontWeight: 600 }}>
-                              <CheckCircle size={12} /> Hiển thị
-                            </span>
-                          ) : (
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', backgroundColor: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', padding: '0.2rem 0.5rem', borderRadius: '1rem', fontSize: '0.75rem', fontWeight: 600 }}>
-                              <XCircle size={12} /> Đang ẩn
-                            </span>
-                          )}
-                        </td>
-                        <td style={{ padding: '1rem 1.25rem' }}>
-                          <div style={{ display: 'flex', gap: '0.5rem' }}>
-                            <button onClick={() => handleOpenEdit(p)} style={{ backgroundColor: '#f1f5f9', color: '#334155', border: '1px solid #cbd5e1', padding: '0.45rem', borderRadius: '0.375rem', cursor: 'pointer', display: 'flex' }} title="Chỉnh sửa">
-                              <Edit size={15} />
-                            </button>
-                            <button onClick={() => handleDelete(p.id)} style={{ backgroundColor: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', padding: '0.45rem', borderRadius: '0.375rem', cursor: 'pointer', display: 'flex' }} title="Xóa">
-                              <Trash2 size={15} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
+                  {projects.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} style={{ padding: '2.5rem 1.25rem', textAlign: 'center', color: '#64748b', fontSize: '0.9rem' }}>
+                        Chưa có dự án nào. Bấm &ldquo;Thêm Dự án&rdquo; để bắt đầu.
+                      </td>
+                    </tr>
+                  ) : (
+                    projects.map((p, idx) => {
+                      const imgUrl = getProjectImageUrl(p.image);
+                      return (
+                        <tr key={p.id} style={{ borderBottom: '1px solid #f1f5f9', transition: 'background-color 0.15s' }}>
+                          <td style={{ padding: '1rem 1.25rem', textAlign: 'center', color: '#64748b', fontWeight: 600, fontSize: '0.875rem', verticalAlign: 'middle' }}>
+                            {idx + 1}
+                          </td>
+                          <td style={{ padding: '1rem 1.25rem', verticalAlign: 'middle' }}>
+                            {imgUrl ? (
+                              <img
+                                src={imgUrl}
+                                alt={p.title}
+                                style={{
+                                  width: '64px',
+                                  height: '44px',
+                                  objectFit: 'cover',
+                                  borderRadius: '0.375rem',
+                                  backgroundColor: '#f1f5f9',
+                                  border: '1px solid #e2e8f0',
+                                  boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
+                                }}
+                              />
+                            ) : (
+                              <div
+                                style={{
+                                  width: '64px',
+                                  height: '44px',
+                                  borderRadius: '0.375rem',
+                                  backgroundColor: '#f1f5f9',
+                                  border: '1px solid #e2e8f0',
+                                  color: '#94a3b8',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                }}
+                                title="Chưa có ảnh"
+                              >
+                                <ImageIcon size={18} />
+                              </div>
+                            )}
+                          </td>
+                          <td style={{ padding: '0.875rem 1.25rem', verticalAlign: 'middle' }}>
+                            <p style={{ fontWeight: 600, color: '#0f172a', fontSize: '0.925rem', lineHeight: 1.25, margin: 0 }}>{p.title}</p>
+                          </td>
+                          <td style={{ padding: '1rem 1.25rem', color: '#334155', fontSize: '0.875rem' }}>{p.category}</td>
+                          <td style={{ padding: '1rem 1.25rem', color: '#64748b', fontSize: '0.85rem' }}>{p.tags}</td>
+                          <td style={{ padding: '1rem 1.25rem' }}>
+                            {p.is_active ? (
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', backgroundColor: '#ecfdf5', color: '#059669', border: '1px solid #a7f3d0', padding: '0.2rem 0.5rem', borderRadius: '1rem', fontSize: '0.75rem', fontWeight: 600 }}>
+                                <CheckCircle size={12} /> Hiển thị
+                              </span>
+                            ) : (
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', backgroundColor: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', padding: '0.2rem 0.5rem', borderRadius: '1rem', fontSize: '0.75rem', fontWeight: 600 }}>
+                                <XCircle size={12} /> Đang ẩn
+                              </span>
+                            )}
+                          </td>
+                          <td style={{ padding: '1rem 1.25rem' }}>
+                            <div style={{ display: 'flex', gap: '0.5rem' }}>
+                              <button onClick={() => handleOpenEdit(p)} style={{ backgroundColor: '#f1f5f9', color: '#334155', border: '1px solid #cbd5e1', padding: '0.45rem', borderRadius: '0.375rem', cursor: 'pointer', display: 'flex' }} title="Chỉnh sửa">
+                                <Edit size={15} />
+                              </button>
+                              <button onClick={() => handleDelete(p.id)} style={{ backgroundColor: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', padding: '0.45rem', borderRadius: '0.375rem', cursor: 'pointer', display: 'flex' }} title="Xóa">
+                                <Trash2 size={15} />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
                 </tbody>
               </table>
             </div>
@@ -248,7 +278,7 @@ export default function AdminProjectsPage() {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Thể loại</label>
+                    <label style={{ display: 'flex', alignItems: 'center', lineHeight: 1.2, height: '18px', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Thể loại</label>
                     <input
                       type="text"
                       value={formData.category}
@@ -258,7 +288,10 @@ export default function AdminProjectsPage() {
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Tags (Công nghệ)</label>
+                    <label style={{ display: 'flex', alignItems: 'center', lineHeight: 1.2, height: '18px', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>
+                      Tags (Công nghệ)
+                      <FieldHint text="Phân cách bằng dấu phẩy (,), |, · hoặc chấm tròn (•)." />
+                    </label>
                     <input
                       type="text"
                       value={formData.tags}
@@ -304,7 +337,7 @@ export default function AdminProjectsPage() {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>GitHub URL</label>
+                    <label style={{ display: 'flex', alignItems: 'center', lineHeight: 1.2, height: '18px', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>GitHub URL</label>
                     <input
                       type="text"
                       value={formData.github_url}
@@ -314,7 +347,10 @@ export default function AdminProjectsPage() {
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Live Demo URL (Tùy chọn)</label>
+                    <label style={{ display: 'flex', alignItems: 'center', lineHeight: 1.2, height: '18px', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>
+                      Live Demo URL (Tùy chọn)
+                      <FieldHint text="Nếu để trống, nút chính trên card dự án sẽ trỏ tới GitHub URL." />
+                    </label>
                     <input
                       type="text"
                       value={formData.live_url}
