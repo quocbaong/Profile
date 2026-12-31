@@ -236,7 +236,7 @@ export default function AdminProjectsPage() {
 
               <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Tiêu đề dự án *</label>
+                  <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Tiêu đề dự án <span style={{ color: '#dc2626' }}>*</span></label>
                   <input
                     type="text"
                     required

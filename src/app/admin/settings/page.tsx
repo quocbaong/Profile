@@ -1,26 +1,20 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { updateAdminProfile, uploadImageFile, changeAdminPassword } from '@/lib/adminApi';
+import { updateAdminProfile, uploadImageFile } from '@/lib/adminApi';
 import { getProjectImageUrl } from '@/lib/apiClient';
 import { useAdminData } from '@/context/AdminDataContext';
 import { useAdminFeedback } from '@/context/AdminToastContext';
-import { Save, Upload, CheckCircle2, User, Mail, Globe, Sparkles, FileText, ExternalLink, Lock } from 'lucide-react';
+import { Save, Upload, CheckCircle2, User, Mail, Globe, Sparkles, FileText, ExternalLink } from 'lucide-react';
+import FieldHint from '@/components/admin/FieldHint';
 
 export default function AdminSettingsPage() {
   const { profile, refreshProfile } = useAdminData();
   const { toast } = useAdminFeedback();
   const [saving, setSaving] = useState(false);
-  const [uploadingHero, setUploadingHero] = useState(false);
   const [uploadingAbout, setUploadingAbout] = useState(false);
   const [uploadingCV, setUploadingCV] = useState(false);
   const [statusMsg, setStatusMsg] = useState({ text: '', isError: false });
-  const [changingPwd, setChangingPwd] = useState(false);
-  const [pwdForm, setPwdForm] = useState({
-    old_password: '',
-    new_password: '',
-    confirm_password: '',
-  });
 
   const [formData, setFormData] = useState({
     name: profile?.name || '',
@@ -62,22 +56,19 @@ export default function AdminSettingsPage() {
     }
   }, [profile]);
 
-  const handleUploadImage = async (file: File, type: 'hero' | 'about') => {
-    if (type === 'hero') setUploadingHero(true);
-    else setUploadingAbout(true);
+  const handleUploadAboutImage = async (file: File) => {
+    setUploadingAbout(true);
     try {
       const res = await uploadImageFile(file);
       if (res && res.url) {
-        if (type === 'hero') setFormData((prev) => ({ ...prev, hero_image: res.url }));
-        else setFormData((prev) => ({ ...prev, about_image: res.url }));
+        setFormData((prev) => ({ ...prev, about_image: res.url }));
         toast.success('Đã tải ảnh lên thành công!');
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Tải ảnh thất bại';
       toast.error(msg);
     } finally {
-      if (type === 'hero') setUploadingHero(false);
-      else setUploadingAbout(false);
+      setUploadingAbout(false);
     }
   };
   const handleUploadCV = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -120,29 +111,6 @@ export default function AdminSettingsPage() {
     }
   };
 
-  const handleChangePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (pwdForm.new_password.length < 6) {
-      toast.error('Mật khẩu mới phải có ít nhất 6 ký tự.');
-      return;
-    }
-    if (pwdForm.new_password !== pwdForm.confirm_password) {
-      toast.error('Mật khẩu xác nhận không khớp.');
-      return;
-    }
-    setChangingPwd(true);
-    try {
-      await changeAdminPassword(pwdForm.old_password, pwdForm.new_password);
-      setPwdForm({ old_password: '', new_password: '', confirm_password: '' });
-      toast.success('Đã đổi mật khẩu thành công!');
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Đổi mật khẩu thất bại';
-      toast.error(msg);
-    } finally {
-      setChangingPwd(false);
-    }
-  };
-
   return (
     <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
       <div style={{ marginBottom: '2rem' }}>
@@ -178,7 +146,7 @@ export default function AdminSettingsPage() {
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem', marginBottom: '1.25rem' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Họ và Tên *</label>
+                <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Họ và Tên <span style={{ color: '#dc2626' }}>*</span></label>
                 <input
                   type="text"
                   required
@@ -189,7 +157,7 @@ export default function AdminSettingsPage() {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Chức danh nghề nghiệp *</label>
+                <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Chức danh nghề nghiệp <span style={{ color: '#dc2626' }}>*</span></label>
                 <input
                   type="text"
                   required
@@ -201,8 +169,11 @@ export default function AdminSettingsPage() {
               </div>
             </div>
 
-            <div style={{ marginBottom: '1.25rem' }}>
-              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Dòng trạng thái trên Hero (Status Pill / Subtitle)</label>
+            <div>
+              <label style={{ display: 'flex', alignItems: 'center', lineHeight: 1.2, fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>
+                Dòng trạng thái trên Hero (Status Pill / Subtitle)
+                <FieldHint text="Hiển thị trong thanh trạng thái phía trên tên ở màn hình đầu (Hero)." />
+              </label>
               <input
                 type="text"
                 value={formData.subtitle}
@@ -210,34 +181,6 @@ export default function AdminSettingsPage() {
                 placeholder="STATUS: AVAILABLE FOR ARCHITECTURE & DEV"
                 style={{ width: '100%', backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '0.5rem', padding: '0.625rem 0.875rem', color: '#0f172a', outline: 'none' }}
               />
-              <p style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '0.35rem', marginBottom: 0 }}>
-                Hiển thị trong thanh trạng thái phía trên tên ở màn hình đầu (Hero).
-              </p>
-            </div>
-
-            <div>
-              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Ảnh nền Hero Banner (Phiên bản cũ — không dùng ở UI mới)</label>
-              <p style={{ fontSize: '0.75rem', color: '#64748b', marginTop: 0, marginBottom: '0.5rem' }}>
-                Giao diện Cyber HUD mới đang dùng video avatar 3D cố định (<code>/video/avatar-alpha.webm</code>), nên ảnh này chỉ lưu dự phòng trong DB.
-              </p>
-              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                <input
-                  type="text"
-                  value={formData.hero_image}
-                  onChange={(e) => setFormData({ ...formData, hero_image: e.target.value })}
-                  style={{ flex: 1, backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '0.5rem', padding: '0.625rem 0.875rem', color: '#0f172a', outline: 'none' }}
-                />
-                <label style={{ backgroundColor: '#f1f5f9', border: '1px solid #cbd5e1', color: '#334155', padding: '0.625rem 1rem', borderRadius: '0.5rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', fontWeight: 500 }}>
-                  <Upload size={16} /> {uploadingHero ? 'Tải...' : 'Tải ảnh'}
-                  <input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && handleUploadImage(e.target.files[0], 'hero')} style={{ display: 'none' }} />
-                </label>
-              </div>
-              {formData.hero_image && (
-                <div style={{ marginTop: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <img src={getProjectImageUrl(formData.hero_image)} alt="Hero Preview" style={{ width: '60px', height: '40px', objectFit: 'cover', borderRadius: '0.25rem', border: '1px solid #cbd5e1' }} />
-                  <span style={{ fontSize: '0.75rem', color: '#64748b' }}>{formData.hero_image}</span>
-                </div>
-              )}
             </div>
           </div>
 
@@ -260,7 +203,10 @@ export default function AdminSettingsPage() {
             </div>
 
             <div style={{ marginBottom: '1.25rem' }}>
-              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Nội dung giới thiệu chi tiết</label>
+              <label style={{ display: 'flex', alignItems: 'center', lineHeight: 1.2, fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>
+                Nội dung giới thiệu chi tiết
+                <FieldHint text="Mỗi lần xuống dòng sẽ tách thành 1 đoạn riêng ở mục About. Đoạn đầu tiên cũng được dùng làm mô tả ngắn trên màn hình Hero." />
+              </label>
               <textarea
                 rows={5}
                 value={formData.about_description}
@@ -268,9 +214,6 @@ export default function AdminSettingsPage() {
                 placeholder="Đoạn văn tự giới thiệu quá trình học tập, kinh nghiệm và đam mê công nghệ..."
                 style={{ width: '100%', backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '0.5rem', padding: '0.625rem 0.875rem', color: '#0f172a', outline: 'none', lineHeight: 1.6 }}
               />
-              <p style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '0.35rem', marginBottom: 0 }}>
-                Mỗi lần xuống dòng sẽ tách thành 1 đoạn riêng ở mục About. <strong>Đoạn đầu tiên</strong> cũng được dùng làm mô tả ngắn trên màn hình Hero.
-              </p>
             </div>
 
             <div>
@@ -284,7 +227,7 @@ export default function AdminSettingsPage() {
                 />
                 <label style={{ backgroundColor: '#f1f5f9', border: '1px solid #cbd5e1', color: '#334155', padding: '0.625rem 1rem', borderRadius: '0.5rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', fontWeight: 500 }}>
                   <Upload size={16} /> {uploadingAbout ? 'Tải...' : 'Tải ảnh'}
-                  <input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && handleUploadImage(e.target.files[0], 'about')} style={{ display: 'none' }} />
+                  <input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && handleUploadAboutImage(e.target.files[0])} style={{ display: 'none' }} />
                 </label>
               </div>
               {formData.about_image && (
@@ -304,10 +247,10 @@ export default function AdminSettingsPage() {
             </div>
 
             <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.375rem' }}>
-                <label style={{ fontSize: '0.875rem', fontWeight: 600, color: '#334155' }}>File CV cá nhân (PDF/DOCX) hoặc Link tải</label>
-                <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Hỗ trợ PDF, DOC, DOCX lên Supabase Cloud</span>
-              </div>
+              <label style={{ display: 'flex', alignItems: 'center', lineHeight: 1.2, fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>
+                File CV cá nhân (PDF/DOCX) hoặc Link tải
+                <FieldHint text="Hỗ trợ tải file PDF, DOC, DOCX lên Supabase Cloud." />
+              </label>
               <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                 <input
                   type="text"
@@ -402,7 +345,10 @@ export default function AdminSettingsPage() {
             </div>
 
             <div style={{ marginBottom: '1.5rem' }}>
-              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Địa chỉ / Khu vực (Contact &amp; chip LOC trên Hero)</label>
+              <label style={{ display: 'flex', alignItems: 'center', lineHeight: 1.2, fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>
+                Địa chỉ / Khu vực
+                <FieldHint text="Hiển thị ở mục Liên hệ (Contact) và chip LOC trên màn hình Hero." />
+              </label>
               <input
                 type="text"
                 value={formData.address}
@@ -462,7 +408,7 @@ export default function AdminSettingsPage() {
           </div>
 
           {/* Submit Action Bar */}
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.5rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1.5rem', paddingBottom: '2.5rem' }}>
             <button
               type="submit"
               disabled={saving}
@@ -484,88 +430,6 @@ export default function AdminSettingsPage() {
             >
               <Save size={18} />
               <span>{saving ? 'Đang lưu...' : 'Lưu tất cả thay đổi'}</span>
-            </button>
-          </div>
-        </form>
-
-        {/* Independent Password Change Card */}
-        <form
-          onSubmit={handleChangePassword}
-          style={{
-            marginTop: '2rem',
-            marginBottom: '2.5rem',
-            backgroundColor: '#ffffff',
-            border: '1px solid #e2e8f0',
-            borderRadius: '0.75rem',
-            padding: '1.75rem',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.25rem', borderBottom: '1px solid #f1f5f9', paddingBottom: '0.75rem' }}>
-            <Lock size={20} color="#2563eb" />
-            <h2 style={{ fontSize: '1.125rem', fontWeight: 700, color: '#0f172a', margin: 0 }}>Bảo mật Tài khoản Admin (Đổi mật khẩu)</h2>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.25rem', marginBottom: '1.25rem' }}>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Mật khẩu hiện tại *</label>
-              <input
-                type="password"
-                required
-                value={pwdForm.old_password}
-                onChange={(e) => setPwdForm({ ...pwdForm, old_password: e.target.value })}
-                placeholder="Nhập mật khẩu hiện tại"
-                style={{ width: '100%', backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '0.5rem', padding: '0.625rem 0.875rem', color: '#0f172a', outline: 'none' }}
-              />
-            </div>
-
-            <div>
-              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Mật khẩu mới * (tối thiểu 6 ký tự)</label>
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={pwdForm.new_password}
-                onChange={(e) => setPwdForm({ ...pwdForm, new_password: e.target.value })}
-                placeholder="Nhập mật khẩu mới"
-                style={{ width: '100%', backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '0.5rem', padding: '0.625rem 0.875rem', color: '#0f172a', outline: 'none' }}
-              />
-            </div>
-
-            <div>
-              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Xác nhận mật khẩu mới *</label>
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={pwdForm.confirm_password}
-                onChange={(e) => setPwdForm({ ...pwdForm, confirm_password: e.target.value })}
-                placeholder="Nhập lại mật khẩu mới"
-                style={{ width: '100%', backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '0.5rem', padding: '0.625rem 0.875rem', color: '#0f172a', outline: 'none' }}
-              />
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <button
-              type="submit"
-              disabled={changingPwd}
-              style={{
-                backgroundColor: '#0f172a',
-                color: '#ffffff',
-                border: 'none',
-                padding: '0.7rem 1.5rem',
-                borderRadius: '0.5rem',
-                fontWeight: 600,
-                fontSize: '0.875rem',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-              }}
-            >
-              <Lock size={16} />
-              <span>{changingPwd ? 'Đang cập nhật...' : 'Đổi mật khẩu'}</span>
             </button>
           </div>
         </form>

@@ -5,6 +5,7 @@ import { createService, updateService, deleteService } from '@/lib/adminApi';
 import { useAdminData } from '@/context/AdminDataContext';
 import { useAdminFeedback } from '@/context/AdminToastContext';
 import { Plus, Edit, Trash2, X, CheckCircle, XCircle } from 'lucide-react';
+import FieldHint from '@/components/admin/FieldHint';
 
 interface ServiceItem {
   id: number;
@@ -187,7 +188,7 @@ export default function AdminServicesPage() {
 
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Tên Dịch vụ *</label>
+                <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Tên Dịch vụ <span style={{ color: '#dc2626' }}>*</span></label>
                 <input
                   type="text"
                   required
@@ -200,10 +201,10 @@ export default function AdminServicesPage() {
 
               {/* Visual Icon Picker */}
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                  <label style={{ fontSize: '0.875rem', fontWeight: 600, color: '#334155' }}>Chọn Biểu tượng (Icon)</label>
-                  <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Nhấp để chọn nhanh</span>
-                </div>
+                <label style={{ display: 'flex', alignItems: 'center', lineHeight: 1.2, fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.5rem' }}>
+                  Chọn Biểu tượng (Icon)
+                  <FieldHint text="Nhấp vào biểu tượng bên dưới để chọn nhanh." />
+                </label>
                 <div style={{
                   display: 'grid',
                   gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',

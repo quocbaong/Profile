@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { LayoutDashboard, FolderGit2, Briefcase, Code2, History, MessageSquare, User, LogOut, Menu, ExternalLink } from 'lucide-react';
+import { LayoutDashboard, FolderGit2, Briefcase, Code2, History, MessageSquare, User, ShieldCheck, LogOut, Menu, ExternalLink } from 'lucide-react';
 import { adminLogout } from '@/lib/adminApi';
 import { AdminDataProvider, useAdminData } from '@/context/AdminDataContext';
 import { AdminFeedbackProvider } from '@/context/AdminToastContext';
@@ -89,6 +89,8 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
         return 'Quản lý Kỹ năng';
       case '/admin/messages':
         return 'Hộp thư Liên hệ';
+      case '/admin/security':
+        return 'Bảo mật tài khoản';
       default:
         return 'Quản trị';
     }
@@ -102,6 +104,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
     { label: 'Dịch vụ', href: '/admin/services', icon: Briefcase },
     { label: 'Kỹ năng', href: '/admin/skills', icon: Code2 },
     { label: 'Hộp thư', href: '/admin/messages', icon: MessageSquare },
+    { label: 'Bảo mật', href: '/admin/security', icon: ShieldCheck },
   ];
 
   return (

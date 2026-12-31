@@ -6,6 +6,7 @@ import { useAdminData } from '@/context/AdminDataContext';
 import { useAdminFeedback } from '@/context/AdminToastContext';
 import TechIcon from '@/components/common/TechIcon';
 import { Plus, Edit, Trash2, X, CheckCircle, XCircle, Upload, ChevronDown } from 'lucide-react';
+import FieldHint from '@/components/admin/FieldHint';
 
 interface SkillItem {
   id: number;
@@ -229,7 +230,7 @@ export default function AdminSkillsPage() {
 
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Tên Kỹ năng *</label>
+                <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Tên Kỹ năng <span style={{ color: '#dc2626' }}>*</span></label>
                 <input
                   type="text"
                   required
@@ -277,10 +278,10 @@ export default function AdminSkillsPage() {
 
               {/* Logo / Image Upload Field */}
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.375rem' }}>
-                  <label style={{ fontSize: '0.875rem', fontWeight: 600, color: '#334155' }}>Logo / Hình ảnh Kỹ năng</label>
-                  <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Tải ảnh PNG/SVG hoặc dán link ảnh (.png, .svg)</span>
-                </div>
+                <label style={{ display: 'flex', alignItems: 'center', lineHeight: 1.2, fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>
+                  Logo / Hình ảnh Kỹ năng
+                  <FieldHint text="Tải ảnh PNG/SVG lên hoặc dán link ảnh (.png, .svg)." />
+                </label>
                 <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                   <input
                     type="text"

@@ -5,6 +5,7 @@ import { createExperience, updateExperience, deleteExperience } from '@/lib/admi
 import { useAdminData, ExperienceItem } from '@/context/AdminDataContext';
 import { useAdminFeedback } from '@/context/AdminToastContext';
 import { Plus, Edit, Trash2, X, CheckCircle, XCircle } from 'lucide-react';
+import FieldHint from '@/components/admin/FieldHint';
 
 export default function AdminExperiencesPage() {
   const { experiences, refreshExperiences, refreshStats } = useAdminData();
@@ -212,7 +213,7 @@ export default function AdminExperiencesPage() {
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Vị trí (Role) *</label>
+                  <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Vị trí (Role) <span style={{ color: '#dc2626' }}>*</span></label>
                   <input
                     type="text"
                     required
@@ -223,7 +224,7 @@ export default function AdminExperiencesPage() {
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Công ty *</label>
+                  <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Công ty <span style={{ color: '#dc2626' }}>*</span></label>
                   <input
                     type="text"
                     required
@@ -237,7 +238,7 @@ export default function AdminExperiencesPage() {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Thời gian *</label>
+                  <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>Thời gian <span style={{ color: '#dc2626' }}>*</span></label>
                   <input
                     type="text"
                     required
@@ -260,8 +261,9 @@ export default function AdminExperiencesPage() {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>
-                  Mô tả công việc / thành tích (mỗi dòng = 1 gạch đầu dòng)
+                <label style={{ display: 'flex', alignItems: 'center', lineHeight: 1.2, fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>
+                  Mô tả công việc / thành tích
+                  <FieldHint text="Mỗi lần xuống dòng sẽ hiển thị thành 1 gạch đầu dòng." />
                 </label>
                 <textarea
                   rows={4}
@@ -273,8 +275,9 @@ export default function AdminExperiencesPage() {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>
-                  Công nghệ sử dụng (phân cách bằng dấu phẩy hoặc •)
+                <label style={{ display: 'flex', alignItems: 'center', lineHeight: 1.2, fontSize: '0.875rem', fontWeight: 600, color: '#334155', marginBottom: '0.375rem' }}>
+                  Công nghệ sử dụng
+                  <FieldHint text="Phân cách các công nghệ bằng dấu phẩy (,) hoặc dấu chấm tròn (•)." />
                 </label>
                 <input
                   type="text"
