@@ -129,9 +129,9 @@ html.has-intro .cy-header {
   justify-content: space-between;
   padding: 12px 24px;
   border-radius: 14px;
-  background: rgba(9, 14, 32, 0.72);
-  backdrop-filter: blur(18px) saturate(1.5);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  background: rgba(9, 14, 32, 0.82);
+  backdrop-filter: blur(10px) saturate(1.25);
+  -webkit-backdrop-filter: blur(10px) saturate(1.25);
   border: 1px solid rgba(92, 225, 255, 0.22);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
@@ -427,12 +427,11 @@ html.has-intro .cy-header {
 
 .cy-avatar3d-glow {
   position: absolute;
-  inset: 8% 6% 12%;
+  inset: 0;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 22% 45%, rgba(0, 229, 255, 0.34), transparent 58%),
-    radial-gradient(circle at 78% 42%, rgba(168, 85, 247, 0.34), transparent 58%);
-  filter: blur(36px);
+    radial-gradient(circle at 26% 44%, rgba(0, 229, 255, 0.28) 0%, rgba(0, 229, 255, 0.08) 38%, transparent 68%),
+    radial-gradient(circle at 74% 42%, rgba(168, 85, 247, 0.28) 0%, rgba(168, 85, 247, 0.08) 38%, transparent 68%);
   pointer-events: none;
   z-index: 0;
 }
@@ -500,7 +499,6 @@ html.has-intro .cy-header {
   object-position: center bottom;
   display: block;
   pointer-events: none;
-  filter: drop-shadow(0 18px 42px rgba(0, 0, 0, 0.45));
 }
 
 .cy-avatar3d-fade {
@@ -529,9 +527,9 @@ html.has-intro .cy-header {
   position: relative;
   z-index: 3;
   border-top: 1px solid rgba(92, 225, 255, 0.18);
-  background: linear-gradient(180deg, rgba(8, 12, 28, 0.72), rgba(7, 10, 24, 0.94));
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: linear-gradient(180deg, rgba(8, 12, 28, 0.8), rgba(7, 10, 24, 0.95));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   padding: 22px 0 26px;
 }
 
@@ -659,9 +657,9 @@ html.has-intro .cy-header {
   gap: 18px !important;
   padding: 22px 8px !important;
   border-radius: 14px !important;
-  background: rgba(8, 12, 28, 0.82) !important;
-  backdrop-filter: blur(16px) !important;
-  -webkit-backdrop-filter: blur(16px) !important;
+  background: rgba(8, 12, 28, 0.86) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
   border: 1px solid rgba(92, 225, 255, 0.22) !important;
   box-shadow:
     0 16px 40px rgba(0, 0, 0, 0.55),
@@ -790,9 +788,9 @@ html.has-intro .cy-header {
   width: 44px !important;
   height: 44px !important;
   border-radius: 10px !important;
-  background: rgba(8, 12, 28, 0.86) !important;
-  backdrop-filter: blur(16px) !important;
-  -webkit-backdrop-filter: blur(16px) !important;
+  background: rgba(8, 12, 28, 0.88) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
   border: 1px solid rgba(92, 225, 255, 0.34) !important;
   color: var(--cy-cyan) !important;
   box-shadow:
@@ -895,8 +893,8 @@ html.has-intro .cy-header {
 .cy-card {
   position: relative;
   background: var(--cy-surface);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 14px;
   transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
@@ -1219,10 +1217,12 @@ html.has-intro .cy-header {
 
 @keyframes cyNodePulse {
   0%, 100% {
-    box-shadow: 0 0 0 5px rgba(0, 229, 255, 0.14), 0 0 16px rgba(0, 229, 255, 0.7);
+    opacity: 0.65;
+    transform: scale(1);
   }
   50% {
-    box-shadow: 0 0 0 9px rgba(0, 229, 255, 0.04), 0 0 24px rgba(0, 229, 255, 0.95);
+    opacity: 0;
+    transform: scale(2.35);
   }
 }
 
@@ -1329,11 +1329,26 @@ html.has-intro .cy-header {
     box-shadow 0.3s ease;
 }
 
+.cy-timeline-dot::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  border: 1.5px solid var(--cy-cyan);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
 .cy-timeline-item.is-visible .cy-timeline-dot {
   transform: rotate(45deg) scale(1);
   opacity: 1;
   background: var(--cy-cyan);
-  animation: cyNodePulse 2.8s ease-in-out 0.65s infinite;
+  box-shadow: 0 0 0 4px rgba(0, 229, 255, 0.16), 0 0 14px rgba(0, 229, 255, 0.72);
+}
+
+.cy-timeline-item.is-visible .cy-timeline-dot::before {
+  animation: cyNodePulse 2.8s ease-out 0.65s infinite;
 }
 
 .cy-timeline-item.is-visible:hover .cy-timeline-dot {
@@ -1622,6 +1637,7 @@ html.has-intro .cy-header {
     clip-path: none !important;
   }
   .cy-timeline-dot,
+  .cy-timeline-dot::before,
   .cy-timeline-node::after {
     animation: none !important;
   }

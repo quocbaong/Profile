@@ -19,7 +19,39 @@ export default function CyberHeroCanvas() {
     let rafId = 0;
     let width = 0;
     let height = 0;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+
+    // Offscreen cached halo so radial gradients are built only on resize, not every frame
+    const haloCanvas = document.createElement('canvas');
+    const haloCtx = haloCanvas.getContext('2d');
+
+    const rebuildHalo = () => {
+      if (!haloCtx || width < 1 || height < 1) return;
+      haloCanvas.width = Math.max(1, Math.floor(width * dpr));
+      haloCanvas.height = Math.max(1, Math.floor(height * dpr));
+      haloCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      haloCtx.clearRect(0, 0, width, height);
+
+      const cx = width * 0.5;
+      const cy = height * 0.5;
+      const R = Math.min(width, height) * 0.37;
+
+      const haloL = haloCtx.createRadialGradient(cx - R * 0.35, cy, 0, cx - R * 0.35, cy, R * 1.15);
+      haloL.addColorStop(0, 'rgba(0, 229, 255, 0.22)');
+      haloL.addColorStop(1, 'rgba(0, 229, 255, 0)');
+      haloCtx.fillStyle = haloL;
+      haloCtx.beginPath();
+      haloCtx.arc(cx - R * 0.35, cy, R * 1.15, 0, Math.PI * 2);
+      haloCtx.fill();
+
+      const haloR = haloCtx.createRadialGradient(cx + R * 0.35, cy, 0, cx + R * 0.35, cy, R * 1.15);
+      haloR.addColorStop(0, 'rgba(168, 85, 247, 0.24)');
+      haloR.addColorStop(1, 'rgba(168, 85, 247, 0)');
+      haloCtx.fillStyle = haloR;
+      haloCtx.beginPath();
+      haloCtx.arc(cx + R * 0.35, cy, R * 1.15, 0, Math.PI * 2);
+      haloCtx.fill();
+    };
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -28,6 +60,7 @@ export default function CyberHeroCanvas() {
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      rebuildHalo();
     };
     resize();
     window.addEventListener('resize', resize, { passive: true });
@@ -68,9 +101,14 @@ export default function CyberHeroCanvas() {
       cyan: i % 2 === 0,
     }));
 
+    let inView = true;
+    let introActive = document.documentElement.classList.contains('has-intro');
+    let pageVisible = !document.hidden;
+    let running = false;
+
     const start = performance.now();
 
-    const draw = (now: number) => {
+    const drawFrame = (now: number) => {
       const t = reducedMotion ? 0 : (now - start) * 0.001;
       ctx.clearRect(0, 0, width, height);
 
@@ -78,22 +116,10 @@ export default function CyberHeroCanvas() {
       const cy = height * 0.5;
       const R = Math.min(width, height) * 0.37;
 
-      // Ambient cyan/violet radial halo behind sphere
-      const haloL = ctx.createRadialGradient(cx - R * 0.35, cy, 0, cx - R * 0.35, cy, R * 1.15);
-      haloL.addColorStop(0, 'rgba(0, 229, 255, 0.22)');
-      haloL.addColorStop(1, 'rgba(0, 229, 255, 0)');
-      ctx.fillStyle = haloL;
-      ctx.beginPath();
-      ctx.arc(cx - R * 0.35, cy, R * 1.15, 0, Math.PI * 2);
-      ctx.fill();
-
-      const haloR = ctx.createRadialGradient(cx + R * 0.35, cy, 0, cx + R * 0.35, cy, R * 1.15);
-      haloR.addColorStop(0, 'rgba(168, 85, 247, 0.24)');
-      haloR.addColorStop(1, 'rgba(168, 85, 247, 0)');
-      ctx.fillStyle = haloR;
-      ctx.beginPath();
-      ctx.arc(cx + R * 0.35, cy, R * 1.15, 0, Math.PI * 2);
-      ctx.fill();
+      // Blit pre-rendered ambient cyan/violet halo
+      if (haloCanvas.width > 0 && haloCanvas.height > 0) {
+        ctx.drawImage(haloCanvas, 0, 0, width, height);
+      }
 
       // Rotate sphere smoothly
       const ry = t * 0.22;
@@ -173,17 +199,64 @@ export default function CyberHeroCanvas() {
         ctx.arc(px, py, sp.size, 0, Math.PI * 2);
         ctx.fill();
       }
+    };
 
-      if (!reducedMotion) {
-        rafId = window.requestAnimationFrame(draw);
+    const loop = (now: number) => {
+      if (!running) return;
+      drawFrame(now);
+      rafId = window.requestAnimationFrame(loop);
+    };
+
+    const syncRunning = () => {
+      const shouldRun = !reducedMotion && inView && !introActive && pageVisible;
+      if (shouldRun && !running) {
+        running = true;
+        rafId = window.requestAnimationFrame(loop);
+      } else if (!shouldRun && running) {
+        running = false;
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
       }
     };
 
-    rafId = window.requestAnimationFrame(draw);
+    // Draw one initial static frame so first paint after intro exit is never blank
+    drawFrame(start);
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        inView = entries[0]?.isIntersecting ?? false;
+        syncRunning();
+      },
+      { threshold: 0.05 }
+    );
+    io.observe(canvas);
+
+    const mo = new MutationObserver(() => {
+      const nextIntro = document.documentElement.classList.contains('has-intro');
+      if (nextIntro !== introActive) {
+        introActive = nextIntro;
+        syncRunning();
+      }
+    });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+    const onVisibility = () => {
+      pageVisible = !document.hidden;
+      syncRunning();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    syncRunning();
 
     return () => {
+      running = false;
+      io.disconnect();
+      mo.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('resize', resize);
-      window.cancelAnimationFrame(rafId);
+      if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, []);
 

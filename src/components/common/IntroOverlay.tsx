@@ -613,7 +613,8 @@ export default function IntroOverlay({
       }
     }
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    // Slightly softer internal buffer keeps liquid silk super smooth and cuts GPU shader work ~60%
+    const dpr = Math.min(window.devicePixelRatio || 1, 0.8);
 
     const resizeCanvas = () => {
       if (!canvas) return;
@@ -640,8 +641,13 @@ export default function IntroOverlay({
     window.addEventListener('pointermove', handleMoveNorm, { passive: true });
 
     const startTime = performance.now();
+    let pageVisible = !document.hidden;
 
     const tick = (now: number) => {
+      if (!pageVisible) {
+        rafId = 0;
+        return;
+      }
       const elapsed = (now - startTime) * 0.001;
 
       curMx += (normMx - curMx) * 0.05;
@@ -663,6 +669,13 @@ export default function IntroOverlay({
       rafId = window.requestAnimationFrame(tick);
     };
 
+    const onVisibility = () => {
+      pageVisible = !document.hidden;
+      if (pageVisible && !rafId && !closingRef.current) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
@@ -670,16 +683,18 @@ export default function IntroOverlay({
       }
     };
 
+    document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('pointermove', handleMove, { passive: true });
     window.addEventListener('keydown', handleKey);
     rafId = window.requestAnimationFrame(tick);
 
     return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('resize', resizeCanvas);
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointermove', handleMoveNorm);
       window.removeEventListener('keydown', handleKey);
-      window.cancelAnimationFrame(rafId);
+      if (rafId) window.cancelAnimationFrame(rafId);
       timersRef.current.forEach((id) => window.clearTimeout(id));
       timersRef.current = [];
       if (!closingRef.current) {

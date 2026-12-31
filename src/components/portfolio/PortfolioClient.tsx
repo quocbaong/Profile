@@ -62,24 +62,43 @@ export default function PortfolioClient({
     setActiveSection('home');
   }, []);
 
-  // Scroll spy to update active nav link
+  // Scroll spy via IntersectionObserver (zero forced reflows on scroll)
   useEffect(() => {
-    const handleScroll = () => {
-      const sections: SectionId[] = ['home', 'about', 'experience', 'service', 'portfolio', 'contact'];
-      const scrollPos = window.scrollY + 200;
+    const sections: SectionId[] = ['home', 'about', 'experience', 'service', 'portfolio', 'contact'];
+    const elements = sections
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    if (elements.length === 0) return;
 
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const sec = document.getElementById(sections[i]);
-        if (sec && sec.offsetTop <= scrollPos) {
-          setActiveSection(sections[i]);
-          break;
+    const visibleRatios = new Map<string, number>();
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          visibleRatios.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
+        });
+        let bestId = '';
+        let bestRatio = 0;
+        for (const id of sections) {
+          const ratio = visibleRatios.get(id) ?? 0;
+          if (ratio > bestRatio) {
+            bestRatio = ratio;
+            bestId = id;
+          }
         }
+        if (bestId) {
+          setActiveSection(bestId);
+        }
+      },
+      {
+        threshold: [0, 0.2, 0.4, 0.6],
+        rootMargin: '-18% 0px -38% 0px',
       }
-    };
+    );
 
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    elements.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [hasExperiences]);
 
   const scrollTo = (id: SectionId) => {
     setActiveSection(id);
