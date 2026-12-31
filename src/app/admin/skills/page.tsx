@@ -38,6 +38,7 @@ export default function AdminSkillsPage() {
 
   const handleOpenAdd = () => {
     setEditingId(null);
+    setErrorMsg('');
     setFormData({
       name: '',
       category: 'Backend',
@@ -51,6 +52,7 @@ export default function AdminSkillsPage() {
 
   const handleOpenEdit = (sk: SkillItem) => {
     setEditingId(sk.id);
+    setErrorMsg('');
     setFormData({
       name: sk.name,
       category: sk.category,
@@ -149,63 +151,71 @@ export default function AdminSkillsPage() {
               </tr>
             </thead>
             <tbody>
-              {skills.map((sk, idx) => (
-                <tr key={sk.id} style={{ borderBottom: '1px solid #f1f5f9', transition: 'background-color 0.15s' }}>
-                  <td style={{ padding: '1rem 1.25rem', textAlign: 'center', color: '#64748b', fontWeight: 600, fontSize: '0.875rem', verticalAlign: 'middle' }}>
-                    {idx + 1}
-                  </td>
-                  <td style={{ padding: '1rem 1.25rem', verticalAlign: 'middle' }}>
-                    <div style={{
-                      width: '40px',
-                      height: '40px',
-                      borderRadius: '0.5rem',
-                      backgroundColor: (sk.color === '#ffffff' || sk.color === '#fff') ? '#f1f5f9' : `${sk.color}18`,
-                      border: `1px solid ${(sk.color === '#ffffff' || sk.color === '#fff') ? '#cbd5e1' : sk.color + '40'}`,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: (sk.color === '#ffffff' || sk.color === '#fff') ? '#0f172a' : sk.color,
-                    }}>
-                      <TechIcon name={sk.name} icon={sk.icon} />
-                    </div>
-                  </td>
-                  <td style={{ padding: '1rem 1.25rem', verticalAlign: 'middle' }}>
-                    <p style={{ fontWeight: 600, color: '#0f172a', fontSize: '0.925rem', margin: 0 }}>{sk.name}</p>
-                  </td>
-                  <td style={{ padding: '1rem 1.25rem', verticalAlign: 'middle' }}>
-                    <span style={{ backgroundColor: '#f1f5f9', color: '#334155', padding: '0.2rem 0.5rem', borderRadius: '0.25rem', fontSize: '0.75rem', fontWeight: 500 }}>
-                      {sk.category}
-                    </span>
-                  </td>
-                  <td style={{ padding: '1rem 1.25rem', verticalAlign: 'middle' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                      <span style={{ width: '18px', height: '18px', borderRadius: '50%', backgroundColor: sk.color, border: '1px solid #cbd5e1', display: 'inline-block' }} />
-                      <code style={{ fontSize: '0.75rem', color: '#64748b' }}>{sk.color}</code>
-                    </div>
-                  </td>
-                  <td style={{ padding: '1rem 1.25rem', verticalAlign: 'middle' }}>
-                    {sk.is_active ? (
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', backgroundColor: '#ecfdf5', color: '#059669', border: '1px solid #a7f3d0', padding: '0.2rem 0.5rem', borderRadius: '1rem', fontSize: '0.75rem', fontWeight: 600 }}>
-                        <CheckCircle size={12} /> Hiển thị
-                      </span>
-                    ) : (
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', backgroundColor: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', padding: '0.2rem 0.5rem', borderRadius: '1rem', fontSize: '0.75rem', fontWeight: 600 }}>
-                        <XCircle size={12} /> Đang ẩn
-                      </span>
-                    )}
-                  </td>
-                  <td style={{ padding: '1rem 1.25rem', verticalAlign: 'middle' }}>
-                    <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center' }}>
-                      <button onClick={() => handleOpenEdit(sk)} style={{ backgroundColor: '#f1f5f9', color: '#334155', border: '1px solid #cbd5e1', padding: '0.45rem', borderRadius: '0.375rem', cursor: 'pointer', display: 'flex' }} title="Chỉnh sửa">
-                        <Edit size={15} />
-                      </button>
-                      <button onClick={() => handleDelete(sk.id)} style={{ backgroundColor: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', padding: '0.45rem', borderRadius: '0.375rem', cursor: 'pointer', display: 'flex' }} title="Xóa">
-                        <Trash2 size={15} />
-                      </button>
-                    </div>
+              {skills.length === 0 ? (
+                <tr>
+                  <td colSpan={7} style={{ padding: '2.5rem 1.25rem', textAlign: 'center', color: '#64748b', fontSize: '0.9rem' }}>
+                    Chưa có kỹ năng nào. Bấm &ldquo;Thêm Kỹ năng&rdquo; để bắt đầu.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                skills.map((sk, idx) => (
+                  <tr key={sk.id} style={{ borderBottom: '1px solid #f1f5f9', transition: 'background-color 0.15s' }}>
+                    <td style={{ padding: '1rem 1.25rem', textAlign: 'center', color: '#64748b', fontWeight: 600, fontSize: '0.875rem', verticalAlign: 'middle' }}>
+                      {idx + 1}
+                    </td>
+                    <td style={{ padding: '1rem 1.25rem', verticalAlign: 'middle' }}>
+                      <div style={{
+                        width: '40px',
+                        height: '40px',
+                        borderRadius: '0.5rem',
+                        backgroundColor: (sk.color === '#ffffff' || sk.color === '#fff') ? '#f1f5f9' : `${sk.color}18`,
+                        border: `1px solid ${(sk.color === '#ffffff' || sk.color === '#fff') ? '#cbd5e1' : sk.color + '40'}`,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: (sk.color === '#ffffff' || sk.color === '#fff') ? '#0f172a' : sk.color,
+                      }}>
+                        <TechIcon name={sk.name} icon={sk.icon} />
+                      </div>
+                    </td>
+                    <td style={{ padding: '1rem 1.25rem', verticalAlign: 'middle' }}>
+                      <p style={{ fontWeight: 600, color: '#0f172a', fontSize: '0.925rem', margin: 0 }}>{sk.name}</p>
+                    </td>
+                    <td style={{ padding: '1rem 1.25rem', verticalAlign: 'middle' }}>
+                      <span style={{ backgroundColor: '#f1f5f9', color: '#334155', padding: '0.2rem 0.5rem', borderRadius: '0.25rem', fontSize: '0.75rem', fontWeight: 500 }}>
+                        {sk.category}
+                      </span>
+                    </td>
+                    <td style={{ padding: '1rem 1.25rem', verticalAlign: 'middle' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <span style={{ width: '18px', height: '18px', borderRadius: '50%', backgroundColor: sk.color, border: '1px solid #cbd5e1', display: 'inline-block' }} />
+                        <code style={{ fontSize: '0.75rem', color: '#64748b' }}>{sk.color}</code>
+                      </div>
+                    </td>
+                    <td style={{ padding: '1rem 1.25rem', verticalAlign: 'middle' }}>
+                      {sk.is_active ? (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', backgroundColor: '#ecfdf5', color: '#059669', border: '1px solid #a7f3d0', padding: '0.2rem 0.5rem', borderRadius: '1rem', fontSize: '0.75rem', fontWeight: 600 }}>
+                          <CheckCircle size={12} /> Hiển thị
+                        </span>
+                      ) : (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', backgroundColor: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', padding: '0.2rem 0.5rem', borderRadius: '1rem', fontSize: '0.75rem', fontWeight: 600 }}>
+                          <XCircle size={12} /> Đang ẩn
+                        </span>
+                      )}
+                    </td>
+                    <td style={{ padding: '1rem 1.25rem', verticalAlign: 'middle' }}>
+                      <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center' }}>
+                        <button onClick={() => handleOpenEdit(sk)} style={{ backgroundColor: '#f1f5f9', color: '#334155', border: '1px solid #cbd5e1', padding: '0.45rem', borderRadius: '0.375rem', cursor: 'pointer', display: 'flex' }} title="Chỉnh sửa">
+                          <Edit size={15} />
+                        </button>
+                        <button onClick={() => handleDelete(sk.id)} style={{ backgroundColor: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', padding: '0.45rem', borderRadius: '0.375rem', cursor: 'pointer', display: 'flex' }} title="Xóa">
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
