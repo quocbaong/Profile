@@ -36,7 +36,7 @@ html.has-intro .right-social-bar {
   height: 100svh;
   height: 100dvh;
   z-index: 2147483640 !important;
-  display: none;
+  display: block;
   overflow: hidden;
   cursor: pointer;
   user-select: none;
@@ -45,8 +45,8 @@ html.has-intro .right-social-bar {
   background: #4b5a78;
 }
 
-html.has-intro .qb-intro {
-  display: block;
+html.no-intro .qb-intro {
+  display: none !important;
 }
 
 /* ===== REAL-TIME LIQUID SILK WAVE BACKGROUND (MATCHING SHADER FRAME 0) ===== */

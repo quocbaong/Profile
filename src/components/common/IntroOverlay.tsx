@@ -409,13 +409,15 @@ export default function IntroOverlay({
   );
 
   useEffect(() => {
+    const root = document.documentElement;
     if (!shouldShowIntro()) {
+      root.classList.add('no-intro');
       cleanupClasses();
       const hideId = window.setTimeout(() => setVisible(false), 0);
       return () => window.clearTimeout(hideId);
     }
 
-    const root = document.documentElement;
+    root.classList.remove('no-intro');
     root.classList.add('has-intro', 'in-pre-go');
 
     const tPreOut = window.setTimeout(() => {
